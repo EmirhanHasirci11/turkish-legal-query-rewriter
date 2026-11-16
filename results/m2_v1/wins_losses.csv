@@ -1,0 +1,21 @@
+exp,type,n,gained,lost,net,gained_ids,lost_ids
+E-01,paraphrase,21,0,7,-7,,q005 q009 q011 q012 q022 q023 q027
+E-01,scenario,22,0,8,-8,,q004 q018 q020 q036 q039 q041 q048 q050
+E-01,direct,4,0,1,-1,,q003
+E-01,multi-fact,3,0,2,-2,,q010 q030
+E-01,all,50,0,18,-18,,q003 q004 q005 q009 q010 q011 q012 q018 q020 q022 q023 q027 q030 q036 q039 q041 q048 q050
+E-02,paraphrase,21,0,5,-5,,q005 q015 q022 q023 q042
+E-02,scenario,22,2,2,0,q024 q037,q004 q048
+E-02,direct,4,0,0,0,,
+E-02,multi-fact,3,0,2,-2,,q010 q030
+E-02,all,50,2,9,-7,q024 q037,q004 q005 q010 q015 q022 q023 q030 q042 q048
+E-03,paraphrase,21,2,2,0,q006 q035,q009 q012
+E-03,scenario,22,1,4,-3,q031,q004 q020 q036 q040
+E-03,direct,4,1,0,1,q025,
+E-03,multi-fact,3,0,1,-1,,q049
+E-03,all,50,4,7,-3,q006 q025 q031 q035,q004 q009 q012 q020 q036 q040 q049
+E-05,paraphrase,21,2,0,2,q006 q035,
+E-05,scenario,22,2,1,1,q024 q037,q050
+E-05,direct,4,1,0,1,q025,
+E-05,multi-fact,3,0,0,0,,
+E-05,all,50,5,1,4,q006 q024 q025 q035 q037,q050
