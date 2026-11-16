@@ -4,7 +4,7 @@ Run: python scripts/run_experiments.py [--tag v1] [--device cpu|cuda]
 
 Writes results/m2_<tag>/ and refuses to overwrite an existing run:
   rankings.jsonl     top-30 chunk ids per experiment and question
-  chunks.jsonl       chunk id, document and text (what the rankings point to)
+  chunks.csv         chunk id, document and length; the text is rebuilt from the corpus, never stored
   per_question.csv   Recall@1/3/5/10/30 per question and experiment
   summary.csv        mean Recall@k per experiment
   by_type.csv        mean Recall@k per experiment and question type
@@ -80,9 +80,8 @@ def main():
     with open(out / "rankings.jsonl", "w", encoding="utf-8", newline="\n") as f:
         for r in rankings:
             f.write(json.dumps(r) + "\n")
-    with open(out / "chunks.jsonl", "w", encoding="utf-8", newline="\n") as f:
-        for c in chunks:
-            f.write(json.dumps(c, ensure_ascii=False) + "\n")
+    pd.DataFrame([{"id": c["id"], "doc": c["doc"], "words": len(c["text"].split())} for c in chunks]).to_csv(
+        out / "chunks.csv", index=False, lineterminator="\n")
     per_q.to_csv(out / "per_question.csv", index=False, lineterminator="\n")
     summary.round(4).to_csv(out / "summary.csv", index=False, lineterminator="\n")
     by_type.round(4).to_csv(out / "by_type.csv", index=False, lineterminator="\n")

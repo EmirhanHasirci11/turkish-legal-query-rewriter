@@ -18,8 +18,9 @@ import pandas as pd
 from matplotlib.colors import LinearSegmentedColormap
 
 from tlqr import plots
-from tlqr.data import TYPE_NAMES, load_dev, load_rewrites, read_jsonl
-from tlqr.experiments import BY_ID, EXPERIMENTS, TOP
+from tlqr.chunking import chunk_corpus
+from tlqr.data import TYPE_NAMES, load_corpus, load_dev, load_rewrites
+from tlqr.experiments import BY_ID, CHUNK_OVERLAP, CHUNK_SIZE, EXPERIMENTS, TOP
 from tlqr.metrics import facts, recall_at_k
 from tlqr.plots import plt
 from tlqr.runinfo import figures_dir, run_dir, write_text
@@ -86,7 +87,10 @@ def main():
     dev = {q["id"]: q for q in load_dev()}
     rewrites = load_rewrites()
     per_q = pd.read_csv(out / "per_question.csv").set_index("id")
-    chunks = {c["id"]: c for c in read_jsonl(out / "chunks.jsonl")}
+    chunks = chunk_corpus(load_corpus(), CHUNK_SIZE, CHUNK_OVERLAP)
+    saved = pd.read_csv(out / "chunks.csv")
+    if saved[["id", "doc", "words"]].values.tolist() != [[c["id"], c["doc"], len(c["text"].split())] for c in chunks]:
+        raise SystemExit(f"the corpus chunks differ from the ones run m2_{args.tag} used ({out}/chunks.csv)")
     rankings = {(r["exp"], r["id"]): r["ranking"] for r in map(json.loads, open(out / "rankings.jsonl", encoding="utf-8"))}
     r5 = per_q[[f"{e} R@{K}" for e in EXP_IDS]].set_axis(EXP_IDS, axis=1)
 
