@@ -1,0 +1,25 @@
+# secrets (no M2 step reads any key, but never commit one)
+.env
+.env.*
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# corpus: downloaded and rebuilt by scripts/download_corpus.py and scripts/extract_corpus.py
+data/corpus/raw/
+data/corpus/text/
+
+# reports are not part of this repo
+*.pdf
+*.PDF
+*.tex
+*.aux
+*.bbl
+*.log
+
+# held-out test sets are never stored here
+data/eval/test*.jsonl

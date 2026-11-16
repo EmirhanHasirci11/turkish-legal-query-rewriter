@@ -1,0 +1,26 @@
+# Python 3.13 (3.11+ should work). Versions are the ones the M2 results were produced with.
+
+# corpus download and PDF cleaning
+requests==2.34.2
+pymupdf==1.28.2
+
+# data and evaluation
+numpy==2.5.3
+pandas==3.0.6
+
+# BM25 stemmer
+snowballstemmer==3.1.1
+
+# dense retrieval (intfloat/multilingual-e5-base)
+# pip installs the CPU build of torch; for an NVIDIA GPU install the CUDA build afterwards, e.g.
+#   pip install --force-reinstall --no-deps torch==2.14.1+cu130 --index-url https://download.pytorch.org/whl/cu130
+# Retrieval results are the same on CPU and GPU (checked in M2).
+torch==2.14.1
+transformers==5.18.0
+sentence-transformers==6.1.0
+
+# figures
+matplotlib==3.11.2
+
+# tests
+pytest==9.1.1
