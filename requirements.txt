@@ -14,7 +14,7 @@ snowballstemmer==3.1.1
 # dense retrieval (intfloat/multilingual-e5-base)
 # pip installs the CPU build of torch; for an NVIDIA GPU install the CUDA build afterwards, e.g.
 #   pip install --force-reinstall --no-deps torch==2.14.1+cu130 --index-url https://download.pytorch.org/whl/cu130
-# Retrieval results are the same on CPU and GPU (checked in M2).
+# M2 recall is identical on CPU and GPU; the only ranking difference is a near tie (q002, E-05, ranks 16 and 17).
 torch==2.14.1
 transformers==5.18.0
 sentence-transformers==6.1.0
