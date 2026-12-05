@@ -1,4 +1,6 @@
-# Python 3.13 (3.11+ should work). Versions are the ones the M2 results were produced with.
+# Python 3.13 (3.11+ should work). Versions are the ones the M2 and M3 results were produced with.
+# M3 needs no extra package locally: the reranker (BAAI/bge-reranker-v2-m3) runs through sentence-transformers.
+# Training the students is done on Colab with requirements-colab.txt.
 
 # corpus download and PDF cleaning
 requests==2.34.2
@@ -11,10 +13,11 @@ pandas==3.0.6
 # BM25 stemmer
 snowballstemmer==3.1.1
 
-# dense retrieval (intfloat/multilingual-e5-base)
+# dense retrieval (intfloat/multilingual-e5-base) and, in M3, reranking (BAAI/bge-reranker-v2-m3)
 # pip installs the CPU build of torch; for an NVIDIA GPU install the CUDA build afterwards, e.g.
 #   pip install --force-reinstall --no-deps torch==2.14.1+cu130 --index-url https://download.pytorch.org/whl/cu130
 # M2 recall is identical on CPU and GPU; the only ranking difference is a near tie (q002, E-05, ranks 16 and 17).
+# M3 results were produced with the CUDA build on an RTX 3080; the reranker is slow on a CPU.
 torch==2.14.1
 transformers==5.18.0
 sentence-transformers==6.1.0
