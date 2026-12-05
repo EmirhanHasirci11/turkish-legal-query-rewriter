@@ -8,6 +8,9 @@
 | `eval/dev.jsonl` | 50-question development set | yes |
 | `eval/abstention.jsonl` | 10 questions whose answer is not in the corpus | yes |
 | `rewrites/gemini_teacher_dev.jsonl` | cached Gemini rewrites of the 50 development questions | yes |
+| `train/pairs_v1.jsonl`, `train/pairs_v2.jsonl` | M3: (question, teacher rewrite) training pairs with a `split` field ([`train/README.md`](train/README.md)) | yes |
+| `train/MANIFEST.json` | M3: SHA-256, size and source commit of every copied M3 data file | yes |
+| `prompts/` | M3: question generation and teacher rewrite prompts | yes |
 
 Held-out test sets are not part of this repository and are not used before the final milestone.
 

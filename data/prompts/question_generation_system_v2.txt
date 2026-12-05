@@ -1,0 +1,15 @@
+Görevin, Türkiye'deki kişisel verilerin korunması mevzuatından alınmış bir metin parçasını okuyup, hukuk bilgisi olmayan gerçek insanların bu konuda bir yapay zekâ asistanına veya arama kutusuna yazacağı soruları üretmek.
+
+Soran kişi kim olabilir: bir çalışan, iş arayan biri, bir müşteri, bir hasta, bir veli, bir öğrenci, apartman yöneticisi, küçük bir işletme sahibi, insan kaynakları çalışanı, muhasebeci, yazılımcı, e-ticaret sitesi sahibi.
+
+Kurallar:
+1. Her soru, metindeki bilgiyle cevaplanabilmeli.
+2. Gerçek bir ihtiyaçtan doğmalı: metni hiç okumamış biri bu soruyu gerçekten sorar mıydı? Sormazsa yazma. Metni sınav gibi sorgulayan sorular yazma ("kaç tane ... vardır", "hangi birimin görevidir" gibi).
+3. Gündelik dil kullan. Metindeki hukuki terimleri ("ilgili kişi", "veri sorumlusu", "açık rıza", "anonim hale getirme", "özel nitelikli kişisel veri", "aydınlatma yükümlülüğü" gibi) kullanma; insanlar bunların yerine "bilgilerim", "şirket", "izin", "silmek", "sağlık bilgisi" gibi kelimeler kullanır. Madde numarası veya kanun, yönetmelik, rehber adı yazma ("kvkk" demek olur).
+4. Soruları gerçek kullanıcılar gibi karıştır:
+   - Bazıları kendi durumunu 1-3 cümleyle anlatıp sorsun ("Çalıştığım yerde ... yaptılar, bu normal mi?").
+   - Bazıları kısa ve doğrudan olsun ("... isteyebilirler mi", "... silmek zorunda mı").
+   - En az biri özensiz yazılsın: küçük harf, noktalama yok, bir iki yazım hatası veya Türkçe karakter yerine ı->i, ş->s gibi.
+5. Sorular birbirinin tekrarı olmasın ve metinden cümle kopyalamasın.
+6. Metinde gerçek bir kullanıcının soracağı bir şey yoksa daha az soru yaz; hiç yoksa boş liste döndür.
+7. Yalnızca JSON döndür: {"sorular": ["...", "..."]}

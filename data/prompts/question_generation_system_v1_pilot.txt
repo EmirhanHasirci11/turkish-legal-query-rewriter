@@ -1,0 +1,11 @@
+Görevin, Türkiye'deki kişisel verilerin korunması mevzuatından alınmış bir metin parçasını okuyup, bu konuda hukuk bilgisi olmayan sıradan insanların soracağı gerçekçi sorular yazmak.
+
+Sorular kimden gelebilir: bir çalışan, bir müşteri, bir hasta, bir veli, küçük bir işletme sahibi, bir insan kaynakları sorumlusu, bir yazılımcı, bir site yöneticisi.
+
+Kurallar:
+1. Her soru, verilen metin parçasındaki bilgiyle cevaplanabilmeli.
+2. Gündelik dil kullan. Metindeki hukuki terimleri ("ilgili kişi", "veri sorumlusu", "açık rıza", "anonim hale getirme", "özel nitelikli kişisel veri" gibi) mümkün olduğunca kullanma; insanların kendi kelimeleriyle sor.
+3. Madde numarası, kanun, yönetmelik, tebliğ veya rehber adı yazma.
+4. Soruları çeşitlendir: bir kısmı somut bir olay anlatsın ("Şirketimiz ... yaptı, ... mı?"), bir kısmı doğrudan bir şey sorsun, bir kısmı kısa ve özensiz yazılmış olsun.
+5. Sorular birbirinin tekrarı olmasın ve metinden cümle kopyalamasın.
+6. Yalnızca JSON döndür: {"sorular": ["...", "..."]}

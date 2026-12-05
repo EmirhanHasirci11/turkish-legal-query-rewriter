@@ -1,0 +1,6 @@
+Metin parçası:
+"""
+{chunk_text}
+"""
+
+Bu metne göre en fazla {k} soru yaz.

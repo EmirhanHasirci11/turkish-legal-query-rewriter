@@ -1,0 +1,149 @@
+{
+  "description": "M3 training data, prompts and LLM usage log from the source projects. Pairs and the usage log are byte-identical to the files committed in the source repository at the given commit (LF line endings; a Windows checkout with core.autocrlf shows them with CRLF and a different sha256). Prompts are the exact string constants extracted from the named source file (no trailing newline). scripts/run_m3.py and tests/test_m3_data.py check every sha256.",
+  "sources": {
+    "kvkk-rewriter": {
+      "url": "https://github.com/EmirhanHasirci11/kvkk-rewriter",
+      "commit": "fa20e901e52ccd3fbc2a2179b0882d68f765018e"
+    },
+    "kvkk-rag": {
+      "url": "https://github.com/EmirhanHasirci11/kvkk-rag",
+      "commit": "f03c563813b1a69e4fd4cc1bdf262517ab33c492"
+    }
+  },
+  "files": [
+    {
+      "path": "data/train/pairs_v1.jsonl",
+      "sha256": "401c76f733403c23ddfd29f0b1735ed75b85a5382c13ef97007195776b9cb7d6",
+      "bytes": 469467,
+      "lines": 1018,
+      "split": {
+        "train": 966,
+        "val": 52
+      },
+      "source": {
+        "repo": "kvkk-rewriter",
+        "path": "data/pairs_v1.jsonl"
+      },
+      "build_summary": {
+        "pairs": 1018,
+        "split": {
+          "train": 966,
+          "val": 52
+        },
+        "chunks": 220,
+        "docs": 32,
+        "by_source": {
+          "gen": 943,
+          "corpus": 75
+        },
+        "dropped": {
+          "chunk not usable in v2": 5,
+          "leak": 3
+        },
+        "mean_words": {
+          "question": 15.6,
+          "rewrite": 23.8
+        },
+        "sloppy_question_share": 0.224
+      }
+    },
+    {
+      "path": "data/train/pairs_v2.jsonl",
+      "sha256": "b740864c2fabeb58be418131984ad4b9593cb18127c6d70b45d36dde819c4bd1",
+      "bytes": 624140,
+      "lines": 1347,
+      "split": {
+        "train": 1284,
+        "val": 63
+      },
+      "source": {
+        "repo": "kvkk-rewriter",
+        "path": "data/pairs_v2.jsonl"
+      },
+      "build_summary": {
+        "pairs": 1347,
+        "split": {
+          "train": 1284,
+          "val": 63
+        },
+        "chunks": 298,
+        "docs": 31,
+        "by_source": {
+          "gen": 1281,
+          "corpus": 66
+        },
+        "dropped": {
+          "chunk not usable in v3": 100,
+          "leak against test_v3": 6,
+          "leak": 10
+        },
+        "mean_words": {
+          "question": 15.7,
+          "rewrite": 24.0
+        },
+        "sloppy_question_share": 0.228
+      }
+    },
+    {
+      "path": "data/prompts/question_generation_system_v2.txt",
+      "sha256": "dd108abe010e7d69c4bec0805be3151182a2363d152097ac139a0d976e12c894",
+      "bytes": 1818,
+      "source": {
+        "repo": "kvkk-rewriter",
+        "path": "scripts/gen_questions.py",
+        "object": "SYSTEM"
+      }
+    },
+    {
+      "path": "data/prompts/question_generation_user_template_v2.txt",
+      "sha256": "cc5d1cbc9b45c92a4a2c0cd76fecf4bfe5178c58fb15608a7be8c311fdd1f4d4",
+      "bytes": 76,
+      "source": {
+        "repo": "kvkk-rewriter",
+        "path": "scripts/gen_questions.py",
+        "object": "user_prompt()"
+      }
+    },
+    {
+      "path": "data/prompts/teacher_rewrite_system.txt",
+      "sha256": "ff07f54e9349742df98462e5d5aaac9e89fe7c15814223c22ff7cd0f8d565f2f",
+      "bytes": 749,
+      "source": {
+        "repo": "kvkk-rag",
+        "path": "scripts/rewrite.py",
+        "object": "SYSTEM"
+      }
+    },
+    {
+      "path": "data/prompts/question_generation_system_v1_pilot.txt",
+      "sha256": "2f80618e3157d38350d112b556cd8422f470e9af05ef98ce2be1c40e1eded746",
+      "bytes": 1086,
+      "source": {
+        "repo": "kvkk-rewriter",
+        "path": "scripts/gen_questions.py",
+        "object": "SYSTEM",
+        "commit": "cea73e6"
+      }
+    },
+    {
+      "path": "data/prompts/question_generation_user_template_v1_pilot.txt",
+      "sha256": "dd0a675520c5eef3021aa759e121a92671a2dd7b7c244d0237635b5d0de55128",
+      "bytes": 67,
+      "source": {
+        "repo": "kvkk-rewriter",
+        "path": "scripts/gen_questions.py",
+        "object": "user_prompt()",
+        "commit": "cea73e6"
+      }
+    },
+    {
+      "path": "training/records/llm_usage.csv",
+      "sha256": "a1c81d0343e5dbd6481b96e4115fdc8377768d26e9925e86fbb62cc29e0af664",
+      "bytes": 176858,
+      "source": {
+        "repo": "kvkk-rewriter",
+        "path": "results/llm_usage.csv"
+      }
+    }
+  ]
+}
