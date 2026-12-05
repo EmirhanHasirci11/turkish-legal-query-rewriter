@@ -231,7 +231,7 @@ def main():
     latency = []
     for d in lat_devices:
         print(f"timing the reranker on {d}", flush=True)
-        latency += measure_latency(dev, rewrites, teacher_pools, chunks, d, first_stage if d == device else {})
+        latency += measure_latency(dev, rewrites, teacher_pools, chunks, d, first_stage if d.split(":")[0] == device.split(":")[0] else {})
 
     out.mkdir(parents=True)
     with open(out / "rankings.jsonl", "w", encoding="utf-8", newline="\n") as f:
