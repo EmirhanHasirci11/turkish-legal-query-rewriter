@@ -4,9 +4,117 @@ Retrieval over Turkish data protection law (KVKK), and query rewriting to close 
 and how the law is written. A user asks *"Sitemiz hacklendi, kime haber vermeliyiz?"*; the answer is in a sentence
 about *"kanuni olmayan yollarla elde edilmesi"* and *"Kurula bildirir"*, without a single word in common.
 
-This is a BIL539 term project. The repository grows milestone by milestone; **this version holds Milestone 2
-(M2)**: the corpus, the evaluation data, and the retrieval baselines that later milestones are measured against,
-including retrieval with rewrites from a large teacher model (Gemini).
+This is a BIL539 term project. The repository grows milestone by milestone; **this version holds Milestones 2 and
+3**. M2: the corpus, the evaluation data, and the retrieval baselines that later milestones are measured against,
+including retrieval with rewrites from a large teacher model (Gemini). M3: small students distilled from the teacher
+with QLoRA, the reranked pipeline, a new reranking experiment (E-11), error and bias analysis, and compute cost.
+Everything is on the 50-question development set; test sets are not in this repository.
+
+## M3 results at a glance
+
+Development set, 50 questions; one question is 0.02. Every rewrite is read from a cached file (no LLM call); the
+students were trained on a Colab L4 and the training is repeatable from `notebooks/m3_students.ipynb`.
+`./run_m3.sh` reproduces every number, table and figure below. Full table with notes:
+[`results/m3_v1/experiments.md`](results/m3_v1/experiments.md).
+
+| Exp-ID | Model | Config | Seed | Recall@5 (dev) | Notes |
+|---|---|---|---|---|---|
+| E-01..E-05 | M2 baselines | unchanged | 42 | 0.30 / 0.52 / 0.59 / 0.65 / 0.73 | Re-run; identical to `results/m2_v1`. |
+| E-06 | E-05 + bge-reranker-v2-m3 | top-30 of E-05 reranked by score(question, chunk) | 42 | 0.86 | Teacher rewrite. Reproduces kvkk-rewriter (gate 6) on every question. |
+| E-07 | hybrid + Llama-3.1-8B-Instruct zero-shot rewrite | fuse (question + rewrite, BM25 Snowball + e5, RRF) | 42 | 0.62 | Under no rewrite (E-04, 0.65). |
+| E-08 | hybrid + QLoRA student v1 (Llama-3.1-8B) | fuse; 966 train pairs, last epoch | 42 | 0.69 | |
+| E-09 | hybrid + QLoRA student v2 (Llama-3.1-8B) | fuse; 1,347 pairs (1,284 train / 63 val), best-val epoch 2, bf16 | 42 | 0.77 | Teacher (E-05) 0.73. |
+| E-10 | E-09 + bge-reranker-v2-m3 | top-30 of E-09 reranked by score(question, chunk) | 42 | 0.84 | Full pipeline. Reproduces kvkk-rewriter (gate 7) on every question. |
+| E-11-T / E-11-S | E-06 / E-10 with the reranker seeing the rewrite | (score(question) + score(rewrite)) / 2 | 42 | 0.82 / 0.78 | **No improvement** (rule below). |
+| E-11b-T / E-11b-S | the same, one concatenated query | score(question + " " + rewrite) | 42 | 0.80 / 0.76 | Variant, not decided. |
+
+| Exp-ID | R@1 | R@3 | R@5 | R@10 | R@30 |
+|---|---|---|---|---|---|
+| E-04 question alone | 0.36 | 0.56 | 0.65 | 0.71 | 0.87 |
+| E-05 + teacher rewrite | 0.47 | 0.65 | 0.73 | 0.86 | 0.96 |
+| E-06 E-05 + reranker | 0.52 | 0.72 | 0.86 | 0.90 | 0.96 |
+| E-07 Llama zero-shot | 0.31 | 0.57 | 0.62 | 0.68 | 0.86 |
+| E-08 student v1 | 0.43 | 0.65 | 0.69 | 0.81 | 0.94 |
+| E-09 student v2 | 0.37 | 0.67 | 0.77 | 0.83 | 0.94 |
+| E-10 E-09 + reranker | 0.52 | 0.72 | 0.84 | 0.86 | 0.94 |
+| E-11-T teacher, reranker sees the rewrite | 0.58 | 0.78 | 0.82 | 0.88 | 0.96 |
+| E-11-S student v2, reranker sees the rewrite | 0.50 | 0.67 | 0.78 | 0.84 | 0.94 |
+
+### M3 findings
+
+- **QLoRA turns an unusable zero-shot rewriter into one on par with the teacher.** Zero-shot Llama-3.1-8B answers
+  instead of rewriting (28 of 50 rewrites are statements, median 214 characters, some with article numbers that are
+  not in the question) and is under no rewrite (E-07 0.62 vs 0.65). After QLoRA one rewrite of 50 is a statement and
+  the median length is the teacher's (138 vs 143 characters). Student v2 reaches fuse R@5 0.77 against the teacher's
+  0.73 (gains q002, q031, q050, loses q025): within noise, so it is read as on par, not better. At R@10 the teacher
+  is still ahead (0.86 vs 0.83; v2 loses q013 and q030).
+- **More data and the best-validation epoch matter more than the model.** v1 (966 pairs, last epoch) and v2 (1,347
+  pairs, epoch 2) differ only in data and epoch choice: fuse R@5 0.69 → 0.77, full pipeline 0.80 → 0.84. All three v1
+  students (Kumru-2B, Qwen3-4B, Llama-3.1-8B) land at pipeline R@5 0.80.
+- **In the full pipeline student v2 is one question under the teacher** (E-10 0.84 vs E-06 0.86): it loses q014 and
+  gains none. The reranker adds 0.13 to the teacher and 0.07 to v2 at R@5; it cannot add at R@30, where v2's pool
+  (0.94) is one question under the teacher's (0.96).
+- **E-11: letting the reranker see the rewrite does not help.** Under the rule written before the run
+  ([`docs/m3_e11_rule.md`](docs/m3_e11_rule.md), [`results/m3_v1/e11_decision.md`](results/m3_v1/e11_decision.md)):
+  teacher Δ R@5 −0.04 (noise), student v2 −0.06 (worse). The concatenated variant is worse with both (−0.06, −0.08).
+  For information only, the teacher variant raises R@1 and R@3 by 0.06: the rewrite's legal wording lifts the exact
+  chunk to the top, but also pulls in chunks that share the wording and not the answer (it loses q008, q014, q019,
+  q048 at R@5). With the student's rewrite there is no such gain.
+- **What the student misses is a legal term.** In the questions a student loses, the teacher's rewrite names a term
+  that is in the evidence and the student's does not: "gerçek kişiler" (q014, the household exemption; v1 and v2),
+  "Veri Sorumluları Sicili" (q013) and "ispat yükü" (q017) for v1. v2 recovers q013 and q017 in the pipeline.
+- **Weakest text: the notice communiqué** (6 questions): R@5 0.33 for the question alone, 0.67 with teacher or v2 and
+  the reranker. The Law (22 questions) gains most from the reranker (E-05 0.70 → E-06 0.91). E-11 moves recall
+  between documents (communiqué 0.67 → 1.00, data security guide 0.82 → 0.55) rather than adding it; at 5-11
+  questions per document these are a few questions each.
+- **Cost.** Training data: $5.69 of Gemini calls (1,777 calls) for 1,347 pairs. Training v2: 47 min on an L4, 16.0 GB
+  peak, 41.9M trainable parameters (0.52% of 8.03B), adapter about 168 MB (derived). Per question, the teacher takes
+  6.9 s (p50, API) and costs $0.0032; student v2 takes 2.2 s on an L4. Kumru-2B v1 rewrites in 0.48 s and matches
+  Llama v1 in the pipeline (R@5 0.80, pool R@30 0.94).
+
+Details: [`results/m3_v1/error_analysis_m3.md`](results/m3_v1/error_analysis_m3.md) (wins and losses by type,
+recall per document, rewrite quality with every flagged rewrite, missing terms) and
+[`results/m3_v1/efficiency.md`](results/m3_v1/efficiency.md) (training, data cost, latency, size vs quality).
+
+| | |
+|---|---|
+| ![Recall@k](figures/m3_v1/recall_at_k.png) | ![Recall@5 by type](figures/m3_v1/recall5_by_type.png) |
+| ![Wins and losses](figures/m3_v1/wins_losses_by_type.png) | ![Recall per document](figures/m3_v1/doc_recall.png) |
+| ![Rewrite rule breaks](figures/m3_v1/rewrite_flags.png) | ![Rewrite length](figures/m3_v1/rewrite_length.png) |
+| ![Validation loss](figures/m3_v1/val_loss.png) | ![Size, latency, quality](figures/m3_v1/size_quality_latency.png) |
+
+### Students compared: size, quality, latency (dev)
+
+All with this repository's retrieval (BM25 Snowball + e5; pipe = with the reranker). Latency is the rewrite step only,
+**measured on different hardware, so the rows are not directly comparable**: the teacher over the Gemini API (network
+and thinking included), the students with `generate()` on a Colab L4 (bf16, batch 1, model loaded).
+
+| Rewriter | Params | rw R@5 | fuse R@5 | pipe R@5 | pool R@30 | Rewrite p50 / p95 | Hardware |
+|---|---|---|---|---|---|---|---|
+| none (question alone) | - | - | 0.65 | 0.81 | 0.87 | - | - |
+| Gemini teacher | API | 0.74 | 0.73 | 0.86 | 0.96 | 6.92 / 9.86 s | Gemini API |
+| Kumru-2B zero-shot | 2.38B | 0.54 | 0.61 | 0.80 | 0.88 | 0.67 / 2.17 s | Colab L4 |
+| Qwen3-4B-Instruct-2507 zero-shot | 4.02B | 0.47 | 0.67 | 0.81 | 0.91 | 4.63 / 7.46 s | Colab L4 |
+| Llama-3.1-8B-Instruct zero-shot | 8.03B | 0.50 | 0.62 | 0.78 | 0.86 | 3.22 / 7.76 s | Colab L4 |
+| Kumru-2B QLoRA v1 | 2.38B | 0.55 | 0.67 | 0.80 | 0.94 | 0.48 / 0.98 s | Colab L4 |
+| Qwen3-4B-Instruct-2507 QLoRA v1 | 4.02B | 0.64 | 0.69 | 0.80 | 0.88 | 2.54 / 3.85 s | Colab L4 |
+| Llama-3.1-8B-Instruct QLoRA v1 | 8.03B | 0.67 | 0.69 | 0.80 | 0.94 | 2.30 / 3.21 s | Colab L4 |
+| Llama-3.1-8B-Instruct QLoRA v2 | 8.03B | 0.69 | 0.77 | 0.84 | 0.94 | 2.23 / 3.68 s | Colab L4 |
+
+Retrieval latency per question on this machine (NVIDIA RTX 3080, other desktop applications open;
+[`results/m3_v1/efficiency.md`](results/m3_v1/efficiency.md)), p50 / p95: first stage (BM25 + e5, question +
+rewrite, RRF) 0.028 / 0.034 s; reranker over 30 chunks (E-06, E-10) 0.55 / 0.60 s; E-11 (60 pairs) 1.13 / 1.19 s;
+E-11b 0.60 / 0.68 s. On a CPU the reranker is much slower; it was not timed there for this run.
+
+### Reproduction of kvkk-rewriter's numbers
+
+`scripts/check_reproduction_m3.py` compares every per-question value kvkk-rewriter (commit `fa20e90`) saved for the
+development set: **4,900 of 4,900 identical** ([`results/m3_v1/reproduction.md`](results/m3_v1/reproduction.md)), no
+difference to report. The full-pipeline numbers (question alone, teacher, three v1 students, v2) reproduce directly.
+kvkk-rewriter scored rewrites without the reranker with kvkk-rag's prefix-5 stemmer; re-run that way as check-only
+systems, the teacher and all seven student rewrite files give its numbers exactly (e.g. v2 fuse R@5 0.73, teacher
+0.71). M3's own fuse numbers use the Snowball stemmer, as E-05 does, so E-07..E-09 are new numbers (v2 0.77,
+teacher 0.73).
 
 ## M2 results at a glance
 
@@ -63,7 +171,9 @@ evidence ranks, which experiment finds it, its rewrite) and [`results/m2_v1/eda.
 
 ```
 run_m2.sh                    one command for every M2 result (bash; Git Bash on Windows)
-requirements.txt             pinned dependencies
+run_m3.sh                    one command for every M3 result
+requirements.txt             pinned dependencies (local runs)
+requirements-colab.txt       M3: extra packages for training on Colab
 tlqr/                        library code
   textproc.py                Turkish lowercasing, tokenization, Snowball stemmer
   bm25.py                    Okapi BM25, written from scratch
@@ -72,6 +182,9 @@ tlqr/                        library code
   fusion.py                  Reciprocal Rank Fusion
   metrics.py                 verbatim-evidence Recall@k
   experiments.py             E-01..E-05 definitions
+  m3.py                      M3: cached rewriters, systems (rw, fuse, pipe, mean, concat), E-06..E-11
+  rerank.py                  M3: bge-reranker-v2-m3 step; question / mean / concat scoring
+  rewrite_analysis.py        M3: rule-based rewrite checks (answer-like, added numbers, prompt echo)
   data.py, corpus.py, runinfo.py, plots.py, paths.py
 scripts/
   run_m2.py                  same as run_m2.sh, in Python
@@ -82,22 +195,37 @@ scripts/
   make_table.py              experiment table
   eda.py                     exploratory analysis and figures
   error_analysis.py          E-04 misses, wins and losses by question type
-  compare_runs.py            compare two runs
+  compare_runs.py            compare two runs (M2 or M3)
+  run_m3.py                  M3: same as run_m3.sh, in Python
+  run_experiments_m3.py      M3: E-01..E-11 and every rewriter on the development set, latency
+  check_reproduction_m3.py   M3: compare with M2 and with kvkk-rewriter's saved numbers
+  make_table_m3.py           M3: experiment table, comparison table, E-11 decision
+  error_analysis_m3.py       M3: error and bias analysis, figures
+  efficiency_m3.py           M3: training, data cost, latency and cost per question
+training/                    M3: QLoRA and student code, records of the Colab runs (training/README.md)
+notebooks/m3_students.ipynb  M3: zero-shot rewrites, QLoRA v1 and v2 training, dev rewrites (Colab L4)
+docs/m3_e11_rule.md          M3: the E-11 decision rule, committed before the run
 data/
   corpus/sources.json        URLs and checksums (the PDFs and text are not stored)
   eval/dev.jsonl             50-question development set
   eval/abstention.jsonl      10 questions the corpus does not answer
   rewrites/gemini_teacher_dev.jsonl   cached Gemini rewrites of the development questions
-reference/                   kvkk-rag's per-question numbers, for the reproduction check
-results/m2_v1/               results of the M2 run
-figures/m2_v1/               figures of the M2 run
+  rewrites/students/         M3: cached dev rewrites of the zero-shot and QLoRA students
+  train/                     M3: training pairs (pairs_v1, pairs_v2) and MANIFEST.json (sha256, source commit)
+  prompts/                   M3: question generation and teacher rewrite prompts
+reference/                   kvkk-rag's and (M3) kvkk-rewriter's per-question numbers, for the reproduction checks
+results/m2_v1/, m3_v1/       results of the M2 and M3 runs
+figures/m2_v1/, m3_v1/       figures of the M2 and M3 runs
 tests/                       unit tests (no model download)
 ```
 
 ## Setup
 
-Python 3.11 or newer (results produced with 3.13). A GPU is not needed: the whole M2 run takes about two minutes
-on a CPU once the model is downloaded.
+Python 3.11 or newer (results produced with 3.13). A GPU is not needed for M2: the whole M2 run takes about two
+minutes on a CPU once the model is downloaded. **M3 runs the reranker** (`BAAI/bge-reranker-v2-m3`, 568M parameters,
+pinned revision, about 2.3 GB): on a GPU the M3 experiments take a few minutes, on a CPU much longer (30 candidate
+chunks of up to 512 tokens per question and system); the M3 results were produced on an NVIDIA RTX 3080. To use an
+NVIDIA GPU, install the CUDA build of torch after the requirements (see the comment in `requirements.txt`).
 
 ```
 git clone https://github.com/EmirhanHasirci11/turkish-legal-query-rewriter.git
@@ -107,7 +235,9 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-`intfloat/multilingual-e5-base` (pinned revision) is downloaded from Hugging Face on first use.
+`intfloat/multilingual-e5-base` and `BAAI/bge-reranker-v2-m3` (pinned revisions) are downloaded from Hugging Face on
+first use. Student training is not part of the local run; it needs a Colab L4 (`notebooks/m3_students.ipynb`, packages
+in `requirements-colab.txt`, a Hugging Face token with Llama-3.1 access).
 
 ## Running
 
@@ -122,6 +252,22 @@ python scripts/run_m2.py          # any platform, same steps
 Each run writes a new versioned directory, `results/m2_<tag>/` and `figures/m2_<tag>/`, and never overwrites an
 existing one (default tag: the next free `vN`). A new run is compared with the committed `m2_v1` at the end; on
 CPU and GPU it gives identical Recall@k for every question.
+
+Everything in M3 (corpus, unit tests, a sha256 check of every M3 data file, E-01..E-11 and every cached rewriter, the
+reproduction check against M2 and kvkk-rewriter, the experiment table and the E-11 decision, the error and bias
+analysis with the figures, and the efficiency tables) runs with one command:
+
+```
+./run_m3.sh                       # tag = next free vN, device = cuda if available
+./run_m3.sh v2 cuda cuda cpu      # tag v2, run on the GPU, time the reranker on the GPU and the CPU
+python scripts/run_m3.py --tag v2 --device cuda --latency-devices cuda cpu    # any platform, same steps
+```
+
+No step calls an LLM: every rewrite is cached in `data/rewrites/`. The reranker is fast on a GPU and slow on a CPU;
+`--device cpu` works but takes much longer, and it has not been checked against the GPU run for M3 (the reranker's
+float scores may differ slightly between devices and swap a near tie; M2 recall is identical on both). Timing the reranker on the CPU
+(`--latency-devices ... cpu`) adds a long step that keeps all CPU cores busy. Student rewrites from a new Colab run
+of the notebook are scored with `python scripts/run_experiments_m3.py --rewrites-dir <dir> --tag <new tag>`.
 
 Steps can also be run one by one:
 
@@ -193,6 +339,19 @@ retrieved, not whether another passage would also answer the question.
   and rewrite systems, which used a 5-letter prefix stemmer, as check-only systems. All 1,500 values are identical
   ([`results/m2_v1/reproduction.md`](results/m2_v1/reproduction.md)). kvkk-rag never saved E-03 R@30 or E-05
   R@1-10 (Snowball variant); those are new numbers.
+- **M3.** Every M3 data file (training pairs, prompts, cached rewrites, training records) is listed with its sha256
+  and source commit in `data/train/MANIFEST.json` and checked before the experiments run; the pairs and rewrite
+  files are the same git blobs as in kvkk-rewriter. The reranker revision is pinned and its pools are scored in
+  retrieval order in batches of 8, as kvkk-rag did. The M3 run reproduces E-01..E-05 of `m2_v1` (1,250 values) and
+  all 4,900 development-set values saved by kvkk-rewriter, identically. `results/m3_v1/run_manifest.json` records the
+  git commit (clean tree), environment, reranker settings and the sha256 of every data file.
+- **Training is reproducible from the notebook, not bit-exact.** `notebooks/m3_students.ipynb` repeats every student
+  run with the same code, data, seed and configuration on a Colab L4 and counts how many rewrites match the committed
+  ones; GPU kernels are not bit-exact across runs, so a rerun can differ in a few words. The committed rewrites are
+  what every M3 number is computed from.
+- **Latency is not a controlled benchmark.** The students' rewrite latency was measured on Colab L4s, the teacher's
+  over the API, the retrieval and reranker on this machine's GPU while other desktop applications were running; the
+  reranker was timed on the GPU only. The hardware is named in every latency table.
 
 ## Limitations
 
@@ -201,6 +360,13 @@ retrieved, not whether another passage would also answer the question.
 - One person wrote all questions; they were also used to build the earlier system, so they are a development set,
   not a held-out test.
 - Verbatim-evidence recall does not credit other passages that answer the question.
+- M3: the students and the E-11 rule are judged on the same 50 development questions the earlier project already
+  used; no held-out number is reported in this milestone. Student v2's epoch was picked on the validation split, not
+  on dev, but v2 itself was built after v1's dev results were known.
+- M3: the rewrite-quality flags are rule-based heuristics (Turkish predicate endings, numbers, article references);
+  every flagged rewrite is listed for checking by hand. The missing-term analysis matches words by their first five
+  letters and shows candidates, not causes.
+- M3: adapter sizes are derived from parameter counts; Colab prices are list prices, not invoices.
 
 ## License
 
