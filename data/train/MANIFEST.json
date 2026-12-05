@@ -144,6 +144,130 @@
         "repo": "kvkk-rewriter",
         "path": "results/llm_usage.csv"
       }
+    },
+    {
+      "path": "data/rewrites/students/rewrites_qlora_v1_kumru-2b_dev_v1.jsonl",
+      "sha256": "162d6d9050e915e23963c0ca186cfd80236a164ce0d1147b443b9661f3faf13c",
+      "bytes": 28625,
+      "source": {
+        "repo": "kvkk-rewriter",
+        "path": "results/rewrites_qlora_v1_kumru-2b_dev_v1.jsonl"
+      },
+      "lines": 50
+    },
+    {
+      "path": "data/rewrites/students/rewrites_qlora_v1_llama3.1-8b_dev_v1.jsonl",
+      "sha256": "289e005ad719bdf1588567445b178a53b846abb3d86ca057aa87a38e18939147",
+      "bytes": 29226,
+      "source": {
+        "repo": "kvkk-rewriter",
+        "path": "results/rewrites_qlora_v1_llama3.1-8b_dev_v1.jsonl"
+      },
+      "lines": 50
+    },
+    {
+      "path": "data/rewrites/students/rewrites_qlora_v1_qwen3-4b_dev_v1.jsonl",
+      "sha256": "81430436b67deb9c56992bbeaa3efb347a6f56946d9e8b3d3683a0bcac2f28bd",
+      "bytes": 28302,
+      "source": {
+        "repo": "kvkk-rewriter",
+        "path": "results/rewrites_qlora_v1_qwen3-4b_dev_v1.jsonl"
+      },
+      "lines": 50
+    },
+    {
+      "path": "data/rewrites/students/rewrites_qlora_v2_llama3.1-8b_dev_v1.jsonl",
+      "sha256": "fd63503035fdfcb207758c9b0b9e32ffe31fd4c212f4936b74c87eb79e73959a",
+      "bytes": 29607,
+      "source": {
+        "repo": "kvkk-rewriter",
+        "path": "results/rewrites_qlora_v2_llama3.1-8b_dev_v1.jsonl"
+      },
+      "lines": 50
+    },
+    {
+      "path": "data/rewrites/students/rewrites_zs_kumru-2b_dev_v1.jsonl",
+      "sha256": "1796543a4ed883c00a9386ba96e5bc39ea67b137cf41a1f826b7eefc8d571f49",
+      "bytes": 30358,
+      "source": {
+        "repo": "kvkk-rewriter",
+        "path": "results/rewrites_zs_kumru-2b_dev_v1.jsonl"
+      },
+      "lines": 50
+    },
+    {
+      "path": "data/rewrites/students/rewrites_zs_llama3.1-8b_dev_v1.jsonl",
+      "sha256": "4dfb3465e3ca105f9c2e01933c0d48724cb01572073009aaa315d8c70d363d66",
+      "bytes": 38794,
+      "source": {
+        "repo": "kvkk-rewriter",
+        "path": "results/rewrites_zs_llama3.1-8b_dev_v1.jsonl"
+      },
+      "lines": 50
+    },
+    {
+      "path": "data/rewrites/students/rewrites_zs_qwen3-4b_dev_v1.jsonl",
+      "sha256": "359c58de38126cdba3e05ac0cdf345b896ae87565c315495a99ee9c838d4f487",
+      "bytes": 40047,
+      "source": {
+        "repo": "kvkk-rewriter",
+        "path": "results/rewrites_zs_qwen3-4b_dev_v1.jsonl"
+      },
+      "lines": 50
+    },
+    {
+      "path": "training/records/colab_usage.csv",
+      "sha256": "ca89d40a10ab9066e7d90394107bddf8f8677205081b4fd7e16e631507ee5a4e",
+      "bytes": 1048,
+      "source": {
+        "repo": "kvkk-rewriter",
+        "path": "results/colab_usage.csv"
+      }
+    },
+    {
+      "path": "training/records/colab_zs_dev_v1_meta.json",
+      "sha256": "91e8ce3169883962990608eb2138986b9166519fe03bac030f98afec69e2dde8",
+      "bytes": 954,
+      "source": {
+        "repo": "kvkk-rewriter",
+        "path": "results/colab_zs_dev_v1_meta.json"
+      }
+    },
+    {
+      "path": "training/records/train_record_qlora_v1_kumru-2b.json",
+      "sha256": "936d98da12f42bc7af49f3444562c83b7a307350443ee93d92cb023b29a4c45b",
+      "bytes": 2832,
+      "source": {
+        "repo": "kvkk-rewriter",
+        "path": "results/train_record_qlora_v1_kumru-2b.json"
+      }
+    },
+    {
+      "path": "training/records/train_record_qlora_v1_llama3.1-8b.json",
+      "sha256": "8fdda50051d546001c07b1ca5904b827a5846adda6fa762eec764375cba90f43",
+      "bytes": 2844,
+      "source": {
+        "repo": "kvkk-rewriter",
+        "path": "results/train_record_qlora_v1_llama3.1-8b.json"
+      }
+    },
+    {
+      "path": "training/records/train_record_qlora_v1_qwen3-4b.json",
+      "sha256": "b8f90b398870dc66b37579eceb66daf89360f79bfdbe668a2bf155a8db6eb54d",
+      "bytes": 2849,
+      "source": {
+        "repo": "kvkk-rewriter",
+        "path": "results/train_record_qlora_v1_qwen3-4b.json"
+      }
+    },
+    {
+      "path": "training/records/train_record_qlora_v2_llama3.1-8b.json",
+      "sha256": "b5249b3365eaa082ccb2c5e714b09a8b5056d7f30e6dd8c07f0ed754380bc950",
+      "bytes": 3598,
+      "source": {
+        "repo": "kvkk-rewriter",
+        "path": "results/train_record_qlora_v2_llama3.1-8b.json"
+      }
     }
   ]
 }

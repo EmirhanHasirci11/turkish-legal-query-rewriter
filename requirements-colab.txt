@@ -1,0 +1,7 @@
+# Colab only: QLoRA training and student rewrites (notebooks/m3_students.ipynb). Not needed for the local M3 run,
+# which reads the cached rewrites. Versions are the ones recorded in training/records/train_record_*.json, on
+# Colab's preinstalled torch 2.11.0+cu130 (NVIDIA L4). accelerate was not recorded and is left unpinned.
+transformers==5.18.0
+peft==0.21.1
+bitsandbytes==0.50.2
+accelerate
