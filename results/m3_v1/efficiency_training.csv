@@ -1,0 +1,5 @@
+run,GPU,pairs (train / val),epochs / steps,adapter used,train min,peak VRAM GB,trainable params,total params (base),trainable %,adapter MB (derived),train cost USD (L4 time)
+Kumru-2B v1,NVIDIA L4,966 / 52,3 / 183,epoch 3 (last),8.0,4.68,"16,957,440","2,375,138,304",0.71,68,0.019
+Qwen3-4B-Instruct-2507 v1,NVIDIA L4,966 / 52,3 / 183,epoch 3 (last),30.7,12.62,"33,030,144","4,022,468,096",0.82,132,0.072
+Llama-3.1-8B-Instruct v1,NVIDIA L4,966 / 52,3 / 183,epoch 3 (last),35.9,16.01,"41,943,040","8,030,261,248",0.52,168,0.084
+Llama-3.1-8B-Instruct v2,NVIDIA L4,1284 / 63,3 / 243,epoch 2 (best val),47.3,16.01,"41,943,040","8,030,261,248",0.52,168,0.110

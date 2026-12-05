@@ -1,0 +1,31 @@
+comparison,k,type,n,gained,lost,net_recall,gained_ids,lost_ids
+"E-08 vs E-05 (fuse, student v1)",5,paraphrase,21,0,1,-1.0,,q006
+"E-08 vs E-05 (fuse, student v1)",5,scenario,22,1,1,0.0,q050,q048
+"E-08 vs E-05 (fuse, student v1)",5,direct,4,0,1,-1.0,,q025
+"E-08 vs E-05 (fuse, student v1)",5,multi-fact,3,0,0,0.0,,
+"E-08 vs E-05 (fuse, student v1)",5,all,50,1,3,-2.0,q050,q006 q025 q048
+"E-08 vs E-05 (fuse, student v1)",10,paraphrase,21,0,0,0.0,,
+"E-08 vs E-05 (fuse, student v1)",10,scenario,22,0,2,-2.0,,q013 q048
+"E-08 vs E-05 (fuse, student v1)",10,direct,4,0,0,0.0,,
+"E-08 vs E-05 (fuse, student v1)",10,multi-fact,3,0,1,-0.5,,q030
+"E-08 vs E-05 (fuse, student v1)",10,all,50,0,3,-2.5,,q013 q030 q048
+"E-09 vs E-05 (fuse, student v2)",5,paraphrase,21,0,0,0.0,,
+"E-09 vs E-05 (fuse, student v2)",5,scenario,22,2,0,2.0,q031 q050,
+"E-09 vs E-05 (fuse, student v2)",5,direct,4,1,1,0.0,q002,q025
+"E-09 vs E-05 (fuse, student v2)",5,multi-fact,3,0,0,0.0,,
+"E-09 vs E-05 (fuse, student v2)",5,all,50,3,1,2.0,q002 q031 q050,q025
+"E-09 vs E-05 (fuse, student v2)",10,paraphrase,21,0,0,0.0,,
+"E-09 vs E-05 (fuse, student v2)",10,scenario,22,0,1,-1.0,,q013
+"E-09 vs E-05 (fuse, student v2)",10,direct,4,0,0,0.0,,
+"E-09 vs E-05 (fuse, student v2)",10,multi-fact,3,0,1,-0.5,,q030
+"E-09 vs E-05 (fuse, student v2)",10,all,50,0,2,-1.5,,q013 q030
+"E-10 vs E-06 (full pipeline, student v2)",5,paraphrase,21,0,0,0.0,,
+"E-10 vs E-06 (full pipeline, student v2)",5,scenario,22,0,1,-1.0,,q014
+"E-10 vs E-06 (full pipeline, student v2)",5,direct,4,0,0,0.0,,
+"E-10 vs E-06 (full pipeline, student v2)",5,multi-fact,3,0,0,0.0,,
+"E-10 vs E-06 (full pipeline, student v2)",5,all,50,0,1,-1.0,,q014
+"E-10 vs E-06 (full pipeline, student v2)",10,paraphrase,21,0,0,0.0,,
+"E-10 vs E-06 (full pipeline, student v2)",10,scenario,22,0,2,-2.0,,q014 q020
+"E-10 vs E-06 (full pipeline, student v2)",10,direct,4,0,0,0.0,,
+"E-10 vs E-06 (full pipeline, student v2)",10,multi-fact,3,0,0,0.0,,
+"E-10 vs E-06 (full pipeline, student v2)",10,all,50,0,2,-2.0,,q014 q020

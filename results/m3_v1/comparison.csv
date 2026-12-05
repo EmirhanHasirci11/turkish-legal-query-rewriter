@@ -1,0 +1,10 @@
+Rewriter,Kind,rw R@5,fuse R@5,fuse R@10,pipe R@1,pipe R@5,pipe R@10,pool R@30
+none (question alone),-,-,0.65,0.71,0.5,0.81,0.83,0.87
+Gemini teacher,teacher,0.74,0.73,0.86,0.52,0.86,0.9,0.96
+Llama-3.1-8B zero-shot,zero-shot,0.5,0.62,0.68,0.48,0.78,0.82,0.86
+Qwen3-4B zero-shot,zero-shot,0.47,0.67,0.79,0.5,0.81,0.83,0.91
+Kumru-2B zero-shot,zero-shot,0.54,0.61,0.67,0.5,0.8,0.84,0.88
+Llama-3.1-8B QLoRA v1,qlora,0.67,0.69,0.81,0.48,0.8,0.86,0.94
+Qwen3-4B QLoRA v1,qlora,0.64,0.69,0.82,0.5,0.8,0.84,0.88
+Kumru-2B QLoRA v1,qlora,0.55,0.67,0.81,0.52,0.8,0.86,0.94
+Llama-3.1-8B QLoRA v2,qlora,0.69,0.77,0.83,0.52,0.84,0.86,0.94

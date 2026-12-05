@@ -1,0 +1,9 @@
+rewriter,label,n,median chars,median words,max chars,answer-like,echoes the prompt,adds a number,adds a duration,adds an article no.,adds '6698'
+teacher,Gemini teacher,50,143,17,239,0,0,0,0,0,0
+zs-llama,Llama-3.1-8B zero-shot,50,214,23,1016,28,0,3,0,3,8
+v1-llama,Llama-3.1-8B QLoRA v1,50,145,17,234,1,0,0,0,0,2
+v2-llama,Llama-3.1-8B QLoRA v2,50,138,17,244,1,0,0,0,0,0
+zs-qwen,Qwen3-4B zero-shot,50,249,30,757,41,0,6,5,1,41
+v1-qwen,Qwen3-4B QLoRA v1,50,142,17,356,0,0,0,0,0,0
+zs-kumru,Kumru-2B zero-shot,50,147,19,575,19,9,6,2,0,3
+v1-kumru,Kumru-2B QLoRA v1,50,142,16,332,0,0,0,0,0,2

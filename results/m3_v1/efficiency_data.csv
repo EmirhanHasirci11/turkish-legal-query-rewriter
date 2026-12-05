@@ -1,0 +1,5 @@
+part,step,calls,input tokens,output tokens,USD
+"pairs_v1 (pilot, questions, teacher rewrites)",gen_questions,224,210124,38952,0.304
+"pairs_v1 (pilot, questions, teacher rewrites)",teacher_rewrite,1023,247461,934865,3.691
+"pairs_v2 increment (questions, teacher rewrites)",gen_questions,100,94093,16858,0.134
+"pairs_v2 increment (questions, teacher rewrites)",teacher_rewrite,430,104239,395611,1.562

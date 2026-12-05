@@ -1,0 +1,397 @@
+{
+  "tag": "v1",
+  "set": "dev",
+  "n_questions": 50,
+  "seed": 42,
+  "retrieval": {
+    "chunk_size": 192,
+    "chunk_overlap": 48,
+    "n_chunks": 153,
+    "ranking_length": 30,
+    "rrf_k": 60,
+    "rrf_depth": 50,
+    "bm25": {
+      "k1": 1.5,
+      "b": 0.75
+    },
+    "bm25_stemmer": "snowball",
+    "dense_model": "intfloat/multilingual-e5-base",
+    "dense_revision": "d128750597153bb5987e10b1c3493a34e5a4502a",
+    "ks": [
+      1,
+      3,
+      5,
+      10,
+      30
+    ]
+  },
+  "reranker": {
+    "model": "BAAI/bge-reranker-v2-m3",
+    "revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+    "max_length": 512,
+    "batch_size": 8,
+    "activation": "Sigmoid",
+    "device": "cuda:0",
+    "pool": "top-30 of the fuse ranking"
+  },
+  "rewriters": {
+    "teacher": {
+      "label": "Gemini teacher",
+      "model": "gemini-3.8-flash",
+      "kind": "teacher",
+      "size_b": null,
+      "note": "API, default thinking, temperature 0",
+      "file": "D:/GithubRepos/turkish-legal-query-rewriter/data/rewrites/gemini_teacher_dev.jsonl"
+    },
+    "zs-llama": {
+      "label": "Llama-3.1-8B zero-shot",
+      "model": "Llama-3.1-8B-Instruct",
+      "kind": "zero-shot",
+      "size_b": 8.03,
+      "note": "bf16, greedy",
+      "file": "D:/GithubRepos/turkish-legal-query-rewriter/data/rewrites/students/rewrites_zs_llama3.1-8b_dev_v1.jsonl"
+    },
+    "zs-qwen": {
+      "label": "Qwen3-4B zero-shot",
+      "model": "Qwen3-4B-Instruct-2507",
+      "kind": "zero-shot",
+      "size_b": 4.02,
+      "note": "bf16, greedy",
+      "file": "D:/GithubRepos/turkish-legal-query-rewriter/data/rewrites/students/rewrites_zs_qwen3-4b_dev_v1.jsonl"
+    },
+    "zs-kumru": {
+      "label": "Kumru-2B zero-shot",
+      "model": "Kumru-2B",
+      "kind": "zero-shot",
+      "size_b": 2.38,
+      "note": "bf16, greedy",
+      "file": "D:/GithubRepos/turkish-legal-query-rewriter/data/rewrites/students/rewrites_zs_kumru-2b_dev_v1.jsonl"
+    },
+    "v1-llama": {
+      "label": "Llama-3.1-8B QLoRA v1",
+      "model": "Llama-3.1-8B-Instruct",
+      "kind": "qlora",
+      "size_b": 8.03,
+      "note": "pairs_v1 (966 train), last epoch, merged bf16",
+      "file": "D:/GithubRepos/turkish-legal-query-rewriter/data/rewrites/students/rewrites_qlora_v1_llama3.1-8b_dev_v1.jsonl"
+    },
+    "v1-qwen": {
+      "label": "Qwen3-4B QLoRA v1",
+      "model": "Qwen3-4B-Instruct-2507",
+      "kind": "qlora",
+      "size_b": 4.02,
+      "note": "pairs_v1 (966 train), last epoch, merged bf16",
+      "file": "D:/GithubRepos/turkish-legal-query-rewriter/data/rewrites/students/rewrites_qlora_v1_qwen3-4b_dev_v1.jsonl"
+    },
+    "v1-kumru": {
+      "label": "Kumru-2B QLoRA v1",
+      "model": "Kumru-2B",
+      "kind": "qlora",
+      "size_b": 2.38,
+      "note": "pairs_v1 (966 train), last epoch, merged bf16",
+      "file": "D:/GithubRepos/turkish-legal-query-rewriter/data/rewrites/students/rewrites_qlora_v1_kumru-2b_dev_v1.jsonl"
+    },
+    "v2-llama": {
+      "label": "Llama-3.1-8B QLoRA v2",
+      "model": "Llama-3.1-8B-Instruct",
+      "kind": "qlora",
+      "size_b": 8.03,
+      "note": "pairs_v2 (1,347 pairs: 1,284 train / 63 val), best-val epoch 2, merged bf16",
+      "file": "D:/GithubRepos/turkish-legal-query-rewriter/data/rewrites/students/rewrites_qlora_v2_llama3.1-8b_dev_v1.jsonl"
+    }
+  },
+  "systems": [
+    "question/hybrid",
+    "question/pipe",
+    "teacher/rw",
+    "teacher/fuse",
+    "teacher/pipe",
+    "teacher/mean",
+    "teacher/concat",
+    "zs-llama/rw",
+    "zs-llama/fuse",
+    "zs-llama/pipe",
+    "zs-qwen/rw",
+    "zs-qwen/fuse",
+    "zs-qwen/pipe",
+    "zs-kumru/rw",
+    "zs-kumru/fuse",
+    "zs-kumru/pipe",
+    "v1-llama/rw",
+    "v1-llama/fuse",
+    "v1-llama/pipe",
+    "v1-qwen/rw",
+    "v1-qwen/fuse",
+    "v1-qwen/pipe",
+    "v1-kumru/rw",
+    "v1-kumru/fuse",
+    "v1-kumru/pipe",
+    "v2-llama/rw",
+    "v2-llama/fuse",
+    "v2-llama/pipe",
+    "v2-llama/mean",
+    "v2-llama/concat"
+  ],
+  "m2_experiments": [
+    {
+      "id": "E-01",
+      "short": "BM25",
+      "kind": "bm25",
+      "stem": "none",
+      "rewrite": false,
+      "model": "BM25",
+      "config": "k1=1.5, b=0.75; no stemming",
+      "note": "Lexical baseline."
+    },
+    {
+      "id": "E-02",
+      "short": "BM25 + stem",
+      "kind": "bm25",
+      "stem": "snowball",
+      "rewrite": false,
+      "model": "BM25",
+      "config": "k1=1.5, b=0.75; Turkish Snowball stemmer",
+      "note": "E-01 with stemming."
+    },
+    {
+      "id": "E-03",
+      "short": "e5",
+      "kind": "dense",
+      "stem": null,
+      "rewrite": false,
+      "model": "multilingual-e5-base",
+      "config": "cosine; 'query: ' / 'passage: ' prefixes",
+      "note": "Dense baseline."
+    },
+    {
+      "id": "E-04",
+      "short": "hybrid",
+      "kind": "hybrid",
+      "stem": "snowball",
+      "rewrite": false,
+      "model": "BM25 (Snowball) + e5",
+      "config": "RRF k=60; top-50 per list",
+      "note": "Hybrid of E-02 and E-03."
+    },
+    {
+      "id": "E-05",
+      "short": "hybrid + rewrite",
+      "kind": "hybrid",
+      "stem": "snowball",
+      "rewrite": true,
+      "model": "BM25 (Snowball) + e5 + Gemini rewrite",
+      "config": "RRF k=60 over 4 lists (question and rewrite, each BM25 + e5); top-50 per list",
+      "note": "E-04 plus the cached Gemini teacher rewrite (no API call)."
+    }
+  ],
+  "m3_experiments": [
+    {
+      "id": "E-06",
+      "system": "teacher/pipe",
+      "model": "E-05 + bge-reranker-v2-m3",
+      "config": "192/48-word chunks; RRF k=60, top-50 per list; top-30 of the fuse ranking (question + teacher rewrite), reranked by score(question, chunk)",
+      "note": "kvkk-rag's final pipeline with the Gemini teacher rewrite (cached)."
+    },
+    {
+      "id": "E-07",
+      "system": "zs-llama/fuse",
+      "model": "BM25 (Snowball) + e5 + Llama-3.1-8B-Instruct zero-shot rewrite",
+      "config": "192/48-word chunks; RRF k=60, top-50 per list; 4 lists (question and rewrite, each BM25 + e5)",
+      "note": "Teacher prompt, bf16, greedy; cached Colab L4 rewrites."
+    },
+    {
+      "id": "E-08",
+      "system": "v1-llama/fuse",
+      "model": "BM25 (Snowball) + e5 + QLoRA student v1 (Llama-3.1-8B)",
+      "config": "192/48-word chunks; RRF k=60, top-50 per list; 4 lists; student: QLoRA r=16 all-linear, 3 epochs on 966 train pairs, last epoch",
+      "note": "Cached Colab L4 rewrites (adapter merged into bf16)."
+    },
+    {
+      "id": "E-09",
+      "system": "v2-llama/fuse",
+      "model": "BM25 (Snowball) + e5 + QLoRA student v2 (Llama-3.1-8B)",
+      "config": "192/48-word chunks; RRF k=60, top-50 per list; 4 lists; student: QLoRA r=16 all-linear, 3 epochs on 1,347 pairs (1,284 train / 63 val), best-val epoch (2)",
+      "note": "Cached Colab L4 rewrites (adapter merged into bf16)."
+    },
+    {
+      "id": "E-10",
+      "system": "v2-llama/pipe",
+      "model": "E-09 + bge-reranker-v2-m3",
+      "config": "192/48-word chunks; RRF k=60, top-50 per list; top-30 of the fuse ranking (question + v2 rewrite), reranked by score(question, chunk)",
+      "note": "Full pipeline with student v2."
+    },
+    {
+      "id": "E-11-T",
+      "system": "teacher/mean",
+      "model": "E-05 + bge-reranker-v2-m3 (question and rewrite)",
+      "config": "192/48-word chunks; RRF k=60, top-50 per list; top-30 of the fuse ranking, reranked by (score(question, chunk) + score(rewrite, chunk)) / 2",
+      "note": "E-11 with the teacher rewrite; compared with E-06."
+    },
+    {
+      "id": "E-11-S",
+      "system": "v2-llama/mean",
+      "model": "E-09 + bge-reranker-v2-m3 (question and rewrite)",
+      "config": "192/48-word chunks; RRF k=60, top-50 per list; top-30 of the fuse ranking, reranked by (score(question, chunk) + score(rewrite, chunk)) / 2",
+      "note": "E-11 with the student v2 rewrite; compared with E-10."
+    },
+    {
+      "id": "E-11b-T",
+      "system": "teacher/concat",
+      "model": "E-05 + bge-reranker-v2-m3 (question + rewrite as one query)",
+      "config": "192/48-word chunks; RRF k=60, top-50 per list; top-30 of the fuse ranking, reranked by score(question + ' ' + rewrite, chunk)",
+      "note": "Variant, not part of the E-11 decision rule."
+    },
+    {
+      "id": "E-11b-S",
+      "system": "v2-llama/concat",
+      "model": "E-09 + bge-reranker-v2-m3 (question + rewrite as one query)",
+      "config": "192/48-word chunks; RRF k=60, top-50 per list; top-30 of the fuse ranking, reranked by score(question + ' ' + rewrite, chunk)",
+      "note": "Variant, not part of the E-11 decision rule."
+    }
+  ],
+  "latency_devices": [
+    "cuda"
+  ],
+  "environment": {
+    "date": "2026-12-05 22:22:21",
+    "python": "3.13.15",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "device": "cuda:0",
+    "packages": {
+      "numpy": "2.5.3",
+      "pandas": "3.0.6",
+      "torch": "2.14.1+cu130",
+      "transformers": "5.18.0",
+      "sentence-transformers": "6.1.0",
+      "snowballstemmer": "3.1.1",
+      "pymupdf": "1.28.2",
+      "matplotlib": "3.11.2"
+    },
+    "git": {
+      "commit": "e6f68391447436758105df26fab46887e1f3b818",
+      "dirty": false
+    }
+  },
+  "data": {
+    "corpus": [
+      {
+        "id": "kvkk_kanun_6698",
+        "clean_text_sha256": "1c9f25f190340f0a2cc4569c7332c949986ff73d0723bdd0566bfc8476b8cb28",
+        "matches_sources_json": true
+      },
+      {
+        "id": "yonetmelik_silme_yok_etme_anonim",
+        "clean_text_sha256": "be226624c9aa4fb4654f531bf6dc4e63f2bddbeb65c3447f93491d2c842b7aa0",
+        "matches_sources_json": true
+      },
+      {
+        "id": "teblig_aydinlatma",
+        "clean_text_sha256": "da56e8b73cc141f8c0cdabe3641c3bce901f7cf4f25881d3ac5f7e324b179515",
+        "matches_sources_json": true
+      },
+      {
+        "id": "rehber_veri_guvenligi",
+        "clean_text_sha256": "45e92479864597e2461da9daf95cb1a2d0c2ef3927ed0babb1c6df0141bee9aa",
+        "matches_sources_json": true
+      },
+      {
+        "id": "rehber_ozel_nitelikli",
+        "clean_text_sha256": "f1d2fc1fd4140f2d136b9a9b862f73bce9351ae18cb187f85c748aeb03c836f9",
+        "matches_sources_json": true
+      }
+    ],
+    "files": {
+      "data/eval/dev.jsonl": "43cab61ce1627950d59f02ca883f834f7a7156e272a32240320bf9e88fff73b5",
+      "data/eval/abstention.jsonl": "3a552413f725c701fb1b09669672160ba64dc915c6a3426b188c8e73712a18a9",
+      "data/rewrites/gemini_teacher_dev.jsonl": "6d3a2469c096390541997a7496ae54442c29af7843d5f6c777bfeea5cbf10993"
+    },
+    "m3": {
+      "data/train/pairs_v1.jsonl": {
+        "sha256": "401c76f733403c23ddfd29f0b1735ed75b85a5382c13ef97007195776b9cb7d6",
+        "matches_manifest": true
+      },
+      "data/train/pairs_v2.jsonl": {
+        "sha256": "b740864c2fabeb58be418131984ad4b9593cb18127c6d70b45d36dde819c4bd1",
+        "matches_manifest": true
+      },
+      "data/prompts/question_generation_system_v2.txt": {
+        "sha256": "dd108abe010e7d69c4bec0805be3151182a2363d152097ac139a0d976e12c894",
+        "matches_manifest": true
+      },
+      "data/prompts/question_generation_user_template_v2.txt": {
+        "sha256": "cc5d1cbc9b45c92a4a2c0cd76fecf4bfe5178c58fb15608a7be8c311fdd1f4d4",
+        "matches_manifest": true
+      },
+      "data/prompts/teacher_rewrite_system.txt": {
+        "sha256": "ff07f54e9349742df98462e5d5aaac9e89fe7c15814223c22ff7cd0f8d565f2f",
+        "matches_manifest": true
+      },
+      "data/prompts/question_generation_system_v1_pilot.txt": {
+        "sha256": "2f80618e3157d38350d112b556cd8422f470e9af05ef98ce2be1c40e1eded746",
+        "matches_manifest": true
+      },
+      "data/prompts/question_generation_user_template_v1_pilot.txt": {
+        "sha256": "dd0a675520c5eef3021aa759e121a92671a2dd7b7c244d0237635b5d0de55128",
+        "matches_manifest": true
+      },
+      "training/records/llm_usage.csv": {
+        "sha256": "a1c81d0343e5dbd6481b96e4115fdc8377768d26e9925e86fbb62cc29e0af664",
+        "matches_manifest": true
+      },
+      "data/rewrites/students/rewrites_qlora_v1_kumru-2b_dev_v1.jsonl": {
+        "sha256": "162d6d9050e915e23963c0ca186cfd80236a164ce0d1147b443b9661f3faf13c",
+        "matches_manifest": true
+      },
+      "data/rewrites/students/rewrites_qlora_v1_llama3.1-8b_dev_v1.jsonl": {
+        "sha256": "289e005ad719bdf1588567445b178a53b846abb3d86ca057aa87a38e18939147",
+        "matches_manifest": true
+      },
+      "data/rewrites/students/rewrites_qlora_v1_qwen3-4b_dev_v1.jsonl": {
+        "sha256": "81430436b67deb9c56992bbeaa3efb347a6f56946d9e8b3d3683a0bcac2f28bd",
+        "matches_manifest": true
+      },
+      "data/rewrites/students/rewrites_qlora_v2_llama3.1-8b_dev_v1.jsonl": {
+        "sha256": "fd63503035fdfcb207758c9b0b9e32ffe31fd4c212f4936b74c87eb79e73959a",
+        "matches_manifest": true
+      },
+      "data/rewrites/students/rewrites_zs_kumru-2b_dev_v1.jsonl": {
+        "sha256": "1796543a4ed883c00a9386ba96e5bc39ea67b137cf41a1f826b7eefc8d571f49",
+        "matches_manifest": true
+      },
+      "data/rewrites/students/rewrites_zs_llama3.1-8b_dev_v1.jsonl": {
+        "sha256": "4dfb3465e3ca105f9c2e01933c0d48724cb01572073009aaa315d8c70d363d66",
+        "matches_manifest": true
+      },
+      "data/rewrites/students/rewrites_zs_qwen3-4b_dev_v1.jsonl": {
+        "sha256": "359c58de38126cdba3e05ac0cdf345b896ae87565c315495a99ee9c838d4f487",
+        "matches_manifest": true
+      },
+      "training/records/colab_usage.csv": {
+        "sha256": "ca89d40a10ab9066e7d90394107bddf8f8677205081b4fd7e16e631507ee5a4e",
+        "matches_manifest": true
+      },
+      "training/records/colab_zs_dev_v1_meta.json": {
+        "sha256": "91e8ce3169883962990608eb2138986b9166519fe03bac030f98afec69e2dde8",
+        "matches_manifest": true
+      },
+      "training/records/train_record_qlora_v1_kumru-2b.json": {
+        "sha256": "936d98da12f42bc7af49f3444562c83b7a307350443ee93d92cb023b29a4c45b",
+        "matches_manifest": true
+      },
+      "training/records/train_record_qlora_v1_llama3.1-8b.json": {
+        "sha256": "8fdda50051d546001c07b1ca5904b827a5846adda6fa762eec764375cba90f43",
+        "matches_manifest": true
+      },
+      "training/records/train_record_qlora_v1_qwen3-4b.json": {
+        "sha256": "b8f90b398870dc66b37579eceb66daf89360f79bfdbe668a2bf155a8db6eb54d",
+        "matches_manifest": true
+      },
+      "training/records/train_record_qlora_v2_llama3.1-8b.json": {
+        "sha256": "b5249b3365eaa082ccb2c5e714b09a8b5056d7f30e6dd8c07f0ed754380bc950",
+        "matches_manifest": true
+      }
+    }
+  },
+  "rewrites_dir": null,
+  "wall_s": 546.5
+}

@@ -1,0 +1,13 @@
+system,stage,hardware,measured on,p50 s,p95 s,USD per question
+Gemini teacher rewrite,rewrite,"Gemini API (gemini-3.8-flash), home connection",1453 training-data teacher calls,6.92,9.86,"0.00317 (per call, logged)"
+Llama-3.1-8B zero-shot,rewrite,"Colab NVIDIA L4, bf16, batch 1",50 dev questions,3.22,7.76,0.00015 (L4 time at full use)
+Llama-3.1-8B QLoRA v1,rewrite,"Colab NVIDIA L4, bf16, batch 1",50 dev questions,2.3,3.21,0.00009 (L4 time at full use)
+Llama-3.1-8B QLoRA v2,rewrite,"Colab NVIDIA L4, bf16, batch 1",50 dev questions,2.23,3.68,0.00009 (L4 time at full use)
+Qwen3-4B zero-shot,rewrite,"Colab NVIDIA L4, bf16, batch 1",50 dev questions,4.63,7.46,0.00019 (L4 time at full use)
+Qwen3-4B QLoRA v1,rewrite,"Colab NVIDIA L4, bf16, batch 1",50 dev questions,2.54,3.85,0.00010 (L4 time at full use)
+Kumru-2B zero-shot,rewrite,"Colab NVIDIA L4, bf16, batch 1",50 dev questions,0.67,2.17,0.00003 (L4 time at full use)
+Kumru-2B QLoRA v1,rewrite,"Colab NVIDIA L4, bf16, batch 1",50 dev questions,0.48,0.98,0.00002 (L4 time at full use)
+reranker: question (30 pairs) - E-06 / E-10,retrieval,local NVIDIA GeForce RTX 3080,50 dev questions,0.548,0.604,own hardware (not priced)
+reranker: question and rewrite (60 pairs) - E-11,retrieval,local NVIDIA GeForce RTX 3080,50 dev questions,1.129,1.193,own hardware (not priced)
+reranker: question + rewrite (30 pairs) - E-11b,retrieval,local NVIDIA GeForce RTX 3080,50 dev questions,0.597,0.677,own hardware (not priced)
+"first stage: BM25 + e5, question + rewrite, RRF",retrieval,local NVIDIA GeForce RTX 3080,50 dev questions,0.028,0.034,own hardware (not priced)
