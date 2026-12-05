@@ -16,8 +16,8 @@ from tlqr.experiments import CHUNK_OVERLAP, CHUNK_SIZE, DEPTH, K_RRF, TOP
 STUDENTS_DIR = paths.DATA / "rewrites" / "students"
 RERANK_STAGES = ("pipe", "mean", "concat")
 
-# key -> where the rewrites come from. size_b: parameters in billions (counted from the weights, see
-# scripts/efficiency_m3.py); file: cached dev rewrites (no LLM call).
+# key -> where the rewrites come from. size_b: parameters in billions (counted from each model's config
+# on the meta device, see scripts/efficiency_m3.py); file: cached dev rewrites (no LLM call).
 REWRITERS = {
     "teacher": dict(label="Gemini teacher", model="gemini-3.8-flash", kind="teacher", size_b=None,
                     file=paths.REWRITES_DEV, note="API, default thinking, temperature 0"),
@@ -25,7 +25,7 @@ REWRITERS = {
                      file=STUDENTS_DIR / "rewrites_zs_llama3.1-8b_dev_v1.jsonl", note="bf16, greedy"),
     "zs-qwen": dict(label="Qwen3-4B zero-shot", model="Qwen3-4B-Instruct-2507", kind="zero-shot", size_b=4.02,
                     file=STUDENTS_DIR / "rewrites_zs_qwen3-4b_dev_v1.jsonl", note="bf16, greedy"),
-    "zs-kumru": dict(label="Kumru-2B zero-shot", model="Kumru-2B", kind="zero-shot", size_b=None,
+    "zs-kumru": dict(label="Kumru-2B zero-shot", model="Kumru-2B", kind="zero-shot", size_b=2.38,
                      file=STUDENTS_DIR / "rewrites_zs_kumru-2b_dev_v1.jsonl", note="bf16, greedy"),
     "v1-llama": dict(label="Llama-3.1-8B QLoRA v1", model="Llama-3.1-8B-Instruct", kind="qlora", size_b=8.03,
                      file=STUDENTS_DIR / "rewrites_qlora_v1_llama3.1-8b_dev_v1.jsonl",
@@ -33,7 +33,7 @@ REWRITERS = {
     "v1-qwen": dict(label="Qwen3-4B QLoRA v1", model="Qwen3-4B-Instruct-2507", kind="qlora", size_b=4.02,
                     file=STUDENTS_DIR / "rewrites_qlora_v1_qwen3-4b_dev_v1.jsonl",
                     note="pairs_v1 (966 train), last epoch, merged bf16"),
-    "v1-kumru": dict(label="Kumru-2B QLoRA v1", model="Kumru-2B", kind="qlora", size_b=None,
+    "v1-kumru": dict(label="Kumru-2B QLoRA v1", model="Kumru-2B", kind="qlora", size_b=2.38,
                      file=STUDENTS_DIR / "rewrites_qlora_v1_kumru-2b_dev_v1.jsonl",
                      note="pairs_v1 (966 train), last epoch, merged bf16"),
     "v2-llama": dict(label="Llama-3.1-8B QLoRA v2", model="Llama-3.1-8B-Instruct", kind="qlora", size_b=8.03,
