@@ -27,3 +27,4 @@ Copied unchanged from the same commit's `results/`:
 | `pipeline_v2_test_v3_per_question.csv` | the full-pipeline results on test_v3, run once on 2026-10-20; reported as saved, not re-run |
 | `pipeline_v2_q6k_dev_per_question.csv` | the development-set results of student v2 Q6_K, to check the final test code |
 | `rewrites_v2_q6k_dev.jsonl` | the development-set rewrites of student v2 Q6_K, to check the local runtime |
+| `rewrites_teacher_test_v3.jsonl`, `rewrites_v2_q6k_test_v3.jsonl` | the saved test_v3 rewrites, to recompute the top-5 chunks for the answer evaluation |
