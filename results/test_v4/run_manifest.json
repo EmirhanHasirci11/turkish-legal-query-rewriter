@@ -1,0 +1,63 @@
+{
+  "rule": "docs/test_v4_rule.md",
+  "environment": {
+    "date": "2026-12-22 22:50:13",
+    "python": "3.13.15",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "device": "cuda",
+    "packages": {
+      "numpy": "2.5.3",
+      "pandas": "3.0.6",
+      "torch": "2.14.1+cu130",
+      "transformers": "5.18.0",
+      "sentence-transformers": "6.1.0",
+      "snowballstemmer": "3.1.1",
+      "pymupdf": "1.28.2",
+      "matplotlib": "3.11.2"
+    },
+    "git": {
+      "commit": "41afa65a79710f1fe5a28df9b9f9d9403c8ec16e",
+      "dirty": false
+    }
+  },
+  "settings": {
+    "chunk_size": 192,
+    "chunk_overlap": 48,
+    "n_chunks": 153,
+    "rrf_k": 60,
+    "rrf_depth": 50,
+    "e5": [
+      "intfloat/multilingual-e5-base",
+      "d128750597153bb5987e10b1c3493a34e5a4502a"
+    ],
+    "reranker": [
+      "BAAI/bge-reranker-v2-m3",
+      "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"
+    ]
+  },
+  "test_v3": {
+    "run_now": [
+      "bm25",
+      "bm25-snowball",
+      "e5",
+      "hybrid"
+    ],
+    "saved": {
+      "systems": [
+        "pipe-none",
+        "pipe-teacher",
+        "pipe-student"
+      ],
+      "date": "2026-10-20",
+      "source": "kvkk-rewriter commit 977dd14, results/pipeline_v2_test_v3_per_question.csv"
+    },
+    "hybrid_R@30_differs_from_saved_pool": []
+  },
+  "sha256": {
+    "data/eval/test_v4.jsonl": "52e21394310ef2c95c39a748e79c29a591948fa91304629d866756f225285b14",
+    "data/eval/test_v3.jsonl": "cc24b16babb581eca6fd7339c9816301f8b4b9112906738762a8b6746ea699f1",
+    "reference/kvkk_rewriter/pipeline_v2_test_v3_per_question.csv": "55a3d4ac681ba68c205d4baf5c34869f4fd0034951363a45c8e2be1489518881",
+    "results/test_v4/rewrites_teacher.jsonl": "881a35db9bc386d9af06c89acd2f43786d0bdefe05f7b68afb3c6fffebcd052b",
+    "results/test_v4/rewrites_student_v2_q6k.jsonl": "4392ae07de85da46d02935bd5a09b859a876a4335668745839d416466ab793b8"
+  }
+}

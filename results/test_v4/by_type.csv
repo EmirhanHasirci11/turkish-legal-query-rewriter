@@ -1,0 +1,57 @@
+set,type,n,system,R@5
+30 new (test_v4),paraphrase,8,bm25,0.25
+30 new (test_v4),paraphrase,8,bm25-snowball,0.25
+30 new (test_v4),paraphrase,8,e5,0.625
+30 new (test_v4),paraphrase,8,hybrid,0.625
+30 new (test_v4),paraphrase,8,pipe-none,0.5
+30 new (test_v4),paraphrase,8,pipe-teacher,0.625
+30 new (test_v4),paraphrase,8,pipe-student,0.625
+30 new (test_v4),scenario,22,bm25,0.2727
+30 new (test_v4),scenario,22,bm25-snowball,0.2727
+30 new (test_v4),scenario,22,e5,0.4545
+30 new (test_v4),scenario,22,hybrid,0.5455
+30 new (test_v4),scenario,22,pipe-none,0.6364
+30 new (test_v4),scenario,22,pipe-teacher,0.7727
+30 new (test_v4),scenario,22,pipe-student,0.7273
+20 old (test_v3),direct,1,bm25,0.0
+20 old (test_v3),direct,1,bm25-snowball,0.0
+20 old (test_v3),direct,1,e5,0.0
+20 old (test_v3),direct,1,hybrid,0.0
+20 old (test_v3),direct,1,pipe-none,0.0
+20 old (test_v3),direct,1,pipe-teacher,0.0
+20 old (test_v3),direct,1,pipe-student,0.0
+20 old (test_v3),paraphrase,5,bm25,0.2
+20 old (test_v3),paraphrase,5,bm25-snowball,0.4
+20 old (test_v3),paraphrase,5,e5,0.6
+20 old (test_v3),paraphrase,5,hybrid,0.8
+20 old (test_v3),paraphrase,5,pipe-none,0.8
+20 old (test_v3),paraphrase,5,pipe-teacher,0.8
+20 old (test_v3),paraphrase,5,pipe-student,0.8
+20 old (test_v3),scenario,14,bm25,0.2143
+20 old (test_v3),scenario,14,bm25-snowball,0.0714
+20 old (test_v3),scenario,14,e5,0.4286
+20 old (test_v3),scenario,14,hybrid,0.4286
+20 old (test_v3),scenario,14,pipe-none,0.6429
+20 old (test_v3),scenario,14,pipe-teacher,0.7143
+20 old (test_v3),scenario,14,pipe-student,0.7143
+50 total,direct,1,bm25,0.0
+50 total,direct,1,bm25-snowball,0.0
+50 total,direct,1,e5,0.0
+50 total,direct,1,hybrid,0.0
+50 total,direct,1,pipe-none,0.0
+50 total,direct,1,pipe-teacher,0.0
+50 total,direct,1,pipe-student,0.0
+50 total,paraphrase,13,bm25,0.2308
+50 total,paraphrase,13,bm25-snowball,0.3077
+50 total,paraphrase,13,e5,0.6154
+50 total,paraphrase,13,hybrid,0.6923
+50 total,paraphrase,13,pipe-none,0.6154
+50 total,paraphrase,13,pipe-teacher,0.6923
+50 total,paraphrase,13,pipe-student,0.6923
+50 total,scenario,36,bm25,0.25
+50 total,scenario,36,bm25-snowball,0.1944
+50 total,scenario,36,e5,0.4444
+50 total,scenario,36,hybrid,0.5
+50 total,scenario,36,pipe-none,0.6389
+50 total,scenario,36,pipe-teacher,0.75
+50 total,scenario,36,pipe-student,0.7222

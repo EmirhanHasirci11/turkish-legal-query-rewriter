@@ -30,7 +30,7 @@ Checked on 2026-12-22, before any retrieval or rewrite run on these questions:
 | Evidence sharing an 8-word sequence with a training chunk | 0 | 0 |
 | Highest e5 cosine of evidence to a training chunk | 0.8828 | < 0.8846 |
 
-Draft questions too close to the training data were replaced during these checks. Student v2's training data was built before this set existed, so its chunks were not excluded from training the way the earlier evaluation sets' were; the checks above are what covers this.
+14 draft questions too close to the training data were replaced during these checks (q091, q094-q096, q098, q099, q101, q103, q104, q107, q109, q110, q114, q116). Student v2's training data was built before this set existed, so its chunks were not excluded from training the way the earlier evaluation sets' were; the checks above are what covers this.
 
 ## Earlier test set (`eval/test_v3.jsonl`)
 
@@ -53,7 +53,7 @@ Tables and figures show the types in English (scenario, direct, multi-fact); the
 
 ## Gemini teacher rewrites (`rewrites/gemini_teacher_dev.jsonl`)
 
-One rewrite per development question, produced earlier by `gemini-3.8-flash` (default thinking, temperature 0) with the prompt below, and cached. The M2 experiments read this file; nothing in this repository calls an LLM or reads an API key. Fields: `id`, `question`, `rewrite`, and the logged `input_tokens`, `output_tokens` and `cost_usd` of the original call (total $0.159 for 50 questions).
+One rewrite per development question, produced earlier by `gemini-3.8-flash` (default thinking, temperature 0) with the prompt below, and cached. The M2 experiments read this file; no M2 or M3 step calls an LLM or reads an API key (only the final test's `scripts/teacher_rewrites.py` does). Fields: `id`, `question`, `rewrite`, and the logged `input_tokens`, `output_tokens` and `cost_usd` of the original call (total $0.159 for 50 questions).
 
 The rewrite prompt (system instruction, Turkish) asks the model to rewrite the question in the legal wording of Law 6698 and its regulation, communiqué and guides, for use as a search query, with five rules: do not answer, only rewrite; add no number, period, amount, article number or fact not in the question; map everyday words to their legal terms (e.g. "müşteri" / "kullanıcı" -> "ilgili kişi", "şirket" -> "veri sorumlusu", "bilgi" -> "kişisel veri"); keep the meaning, neither narrower nor broader; at most two sentences, return only the rewritten query. The prompt contains no example taken from the development set.
 

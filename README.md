@@ -5,11 +5,45 @@ and how the law is written. A user asks *"Sitemiz hacklendi, kime haber vermeliy
 about *"kanuni olmayan yollarla elde edilmesi"* and *"Kurula bildirir"*, without a single word in common.
 
 This is a BIL539 term project. The repository grows milestone by milestone; **this version holds Milestones 2 and
-3**. M2: the corpus, the evaluation data, and the retrieval baselines that later milestones are measured against,
+3 and the final test**. M2: the corpus, the evaluation data, and the retrieval baselines that later milestones are measured against,
 including retrieval with rewrites from a large teacher model (Gemini). M3: small students distilled from the teacher
 with QLoRA, the reranked pipeline, a new reranking experiment (E-11), error and bias analysis, and compute cost.
 Every M2 and M3 number is on the 50-question development set; the final test set (`data/eval/test_v4.jsonl`) is not
 used in either.
+
+## Final test results at a glance
+
+Run once on 2026-12-22, under a rule committed before the run ([`docs/test_v4_rule.md`](docs/test_v4_rule.md)). Recall@5;
+the main result is student v2 (GGUF Q6_K, on an RTX 3080) in the full pipeline on the 30 new questions: **0.70**.
+
+| Set | BM25 | BM25 + Snowball | e5 | Hybrid | + reranker, no rewrite | + reranker, teacher | + reranker, student v2 Q6_K |
+|---|---|---|---|---|---|---|---|
+| 30 new (`test_v4`) | 0.27 | 0.27 | 0.50 | 0.57 | 0.60 | 0.73 | **0.70** |
+| 20 old (`test_v3`) | 0.20 | 0.15 | 0.45 | 0.50 | 0.65 | 0.70 | 0.70 |
+| 50 total | 0.24 | 0.22 | 0.48 | 0.54 | 0.62 | 0.72 | 0.70 |
+
+**`test_v3` was run on 20 October 2026** (kvkk-rewriter, commit `977dd14`). Its three reranker columns are those saved
+results, not a new run; its BM25, BM25 + Snowball, e5 and hybrid columns were missing and were run once on 2026-12-22. The
+test_v3 and total rows are descriptive: the rule applies to the 30 new questions only.
+
+| 30 new questions | Gained at R@5 | Lost at R@5 | Net | Sign test p | Rule (noise: 3 questions or fewer) |
+|---|---|---|---|---|---|
+| Student v2 against no rewrite | q094, q103, q104 | none | +3 (+0.10) | 0.250 | noise |
+| Student v2 against the teacher | none | q095 | -1 (-0.03) | 1.000 | noise |
+
+- **No difference is claimed for the student**, neither over no rewrite nor under the teacher. Noise does not mean equal: 30
+  questions cannot show a difference this small.
+- **The rewrite's gains are all on replaced questions.** 14 of the 30 draft questions were replaced before the run because
+  they were too close to the training data. On those 14, no rewrite / teacher / student find 6 / 10 / 9; on the 16 unchanged
+  questions all three find the same 12.
+- **The teacher keeps the wider pool**: R@30 0.97, against 0.87 for the student and 0.83 without a rewrite.
+- **Lower than on the development set**: student v2 Q6_K 0.70 (dev 0.84), teacher 0.73 (0.86), no rewrite 0.60 (0.81). The
+  Snowball stemmer, worth +0.22 for BM25 on the development set, gives nothing here (0.27 with and without).
+- **The student misses 9 of 30**: q091, q095, q099, q100, q101, q105, q108, q109, q115. The teacher misses the same ones
+  except q095.
+- **Cost and latency.** The 30 teacher rewrites cost $0.098. The student takes 0.78 s per rewrite (p50) on the RTX 3080.
+
+All comparisons with question ids, and R@1 to R@30: [`results/test_v4/report.md`](results/test_v4/report.md).
 
 ## M3 results at a glance
 
@@ -217,6 +251,8 @@ data/
 reference/                   kvkk-rag's and (M3) kvkk-rewriter's per-question numbers, for the reproduction checks
 results/m2_v1/, m3_v1/       results of the M2 and M3 runs
 figures/m2_v1/, m3_v1/       figures of the M2 and M3 runs
+docs/test_v4_rule.md         final test: the rule, committed before the run
+results/test_v4/             final test: rewrites, rankings, scores, report
 tests/                       unit tests (no model download)
 ```
 
@@ -270,7 +306,18 @@ float scores may differ slightly between devices and swap a near tie; M2 recall 
 (`--latency-devices ... cpu`) adds a long step that keeps all CPU cores busy. Student rewrites from a new Colab run
 of the notebook are scored with `python scripts/run_experiments_m3.py --rewrites-dir <dir> --tag <new tag>`.
 
-Steps can also be run one by one:
+The final test was run with the steps below. The run refuses to start if scores exist; `report_test_v4.py` rebuilds the
+tables from the saved per-question values. The student needs the GGUF model and llama.cpp from kvkk-rewriter (not in
+git); `teacher_rewrites.py` is the only script here that calls an LLM (paid) and reads an API key.
+
+```
+python scripts/teacher_rewrites.py data/eval/test_v4.jsonl results/test_v4/rewrites_teacher.jsonl --env <.env> --max-usd 0.15
+python scripts/gguf_rewrites.py data/eval/test_v4.jsonl results/test_v4/rewrites_student_v2_q6k.jsonl
+python scripts/run_test_v4.py
+python scripts/report_test_v4.py
+```
+
+The M2 steps can also be run one by one:
 
 ```
 python scripts/download_corpus.py
@@ -283,7 +330,7 @@ python scripts/eda.py --tag v2
 python scripts/error_analysis.py --tag v2
 ```
 
-No step calls an LLM or reads an API key: E-05 reads cached rewrites.
+None of these steps calls an LLM or reads an API key: E-05 reads cached rewrites.
 
 ## Corpus
 
@@ -323,6 +370,7 @@ See [`data/README.md`](data/README.md).
   evidence, so they are not part of the retrieval experiments; in M2 they appear only in the EDA.
 - **Final test set** (`data/eval/test_v4.jsonl`): 30 questions (q091-q120), produced for the final test and not used in
   M2 or M3.
+- **Earlier test set** (`data/eval/test_v3.jsonl`): 20 questions (q071-q090), run on 2026-10-20.
 
 **Metric.** Recall@k is the share of a question's evidence facts that appear verbatim (whitespace-normalized) in at
 least one of the top-k chunks; a multi-fact question can score a fraction. It checks that the labeled sentence is
@@ -357,7 +405,9 @@ retrieved, not whether another passage would also answer the question.
 
 ## Limitations
 
-- 50 questions: one question is 0.02, and the direct (4) and multi-fact (3) types are too small to read on their
+- Final test: 30 questions, one question is 0.033, so only large differences could show. Student v2's training data was
+  built before the set existed; the set was checked against it afterwards ([`data/README.md`](data/README.md)).
+- 50 development questions: one question is 0.02, and the direct (4) and multi-fact (3) types are too small to read on their
   own. Differences under about 0.06 are not claimed.
 - One person wrote all development questions; they were also used to build the earlier system, so they are a development set,
   not a held-out test.
