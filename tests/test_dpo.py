@@ -55,3 +55,9 @@ def test_dpo_loss():
     z = torch.zeros(1)
     assert abs(dpo.dpo_loss(z, z, z, z, 0.1).item() - 0.6931) < 1e-3
     assert dpo.dpo_loss(z + 10, z, z, z, 0.1) < dpo.dpo_loss(z, z, z, z, 0.1)
+
+
+def test_choose_epoch():
+    from tlqr.dpo import choose_epoch
+    assert choose_epoch({1: 0.5, 2: 0.6, 3: 0.6}) == 2
+    assert choose_epoch({1: 0.6, 2: 0.5, 3: 0.6}) == 1

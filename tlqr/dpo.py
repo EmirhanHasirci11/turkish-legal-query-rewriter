@@ -85,3 +85,17 @@ def make_pairs(question: str, samples: list[dict], relaxed: bool = False) -> lis
         worst = [s for s in worst if not s["found"] or s["rank"] > REJECTED_MIN]
     return [(c, r) for c, r in zip(best[:MAX_PAIRS], worst[:MAX_PAIRS])
             if not relaxed or r["rank"] - c["rank"] >= RELAXED_GAP]
+
+
+def source_recall(ranker: SourceRanker, pairs: list[dict], rewrites: dict[str, str] | None, k: int = 5) -> float:
+    """Share of the questions whose source chunk (or its neighbour) is in the top k; used to choose the epoch."""
+    hits = 0
+    for p in pairs:
+        rank, found = ranker.rank(p["chunk_id"], p["question"], rewrites[p["qid"]] if rewrites else None)
+        hits += found and rank <= k
+    return hits / len(pairs)
+
+
+def choose_epoch(recall: dict[int, float]) -> int:
+    """Highest validation recall; a tie goes to the earlier epoch."""
+    return min(recall, key=lambda e: (-recall[e], e))
