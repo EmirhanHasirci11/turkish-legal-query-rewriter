@@ -21,3 +21,7 @@ data/corpus/text/
 *.bbl
 *.log
 
+
+# DPO: chunk texts are rebuilt by scripts/build_dpo.py; the uploadable notebook by scripts/make_colab.py
+data/dpo/pool.jsonl
+colab/
