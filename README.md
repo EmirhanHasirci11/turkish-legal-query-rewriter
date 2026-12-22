@@ -8,7 +8,8 @@ This is a BIL539 term project. The repository grows milestone by milestone; **th
 3**. M2: the corpus, the evaluation data, and the retrieval baselines that later milestones are measured against,
 including retrieval with rewrites from a large teacher model (Gemini). M3: small students distilled from the teacher
 with QLoRA, the reranked pipeline, a new reranking experiment (E-11), error and bias analysis, and compute cost.
-Everything is on the 50-question development set; test sets are not in this repository.
+Every M2 and M3 number is on the 50-question development set; the final test set (`data/eval/test_v4.jsonl`) is not
+used in either.
 
 ## M3 results at a glance
 
@@ -320,7 +321,8 @@ See [`data/README.md`](data/README.md).
   direct (4), multi-fact (3). All M2 experiments use only this set.
 - **Abstention set** (`data/eval/abstention.jsonl`): 10 questions the corpus does not answer. They have no
   evidence, so they are not part of the retrieval experiments; in M2 they appear only in the EDA.
-- **Test sets** are not in this repository and are not used until the final milestone.
+- **Final test set** (`data/eval/test_v4.jsonl`): 30 questions (q091-q120), produced for the final test and not used in
+  M2 or M3.
 
 **Metric.** Recall@k is the share of a question's evidence facts that appear verbatim (whitespace-normalized) in at
 least one of the top-k chunks; a multi-fact question can score a fraction. It checks that the labeled sentence is
@@ -357,7 +359,7 @@ retrieved, not whether another passage would also answer the question.
 
 - 50 questions: one question is 0.02, and the direct (4) and multi-fact (3) types are too small to read on their
   own. Differences under about 0.06 are not claimed.
-- One person wrote all questions; they were also used to build the earlier system, so they are a development set,
+- One person wrote all development questions; they were also used to build the earlier system, so they are a development set,
   not a held-out test.
 - Verbatim-evidence recall does not credit other passages that answer the question.
 - M3: the students and the E-11 rule are judged on the same 50 development questions the earlier project already

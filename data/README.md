@@ -7,12 +7,29 @@
 | `corpus/text/` | cleaned text (`scripts/extract_corpus.py`) | no |
 | `eval/dev.jsonl` | 50-question development set | yes |
 | `eval/abstention.jsonl` | 10 questions whose answer is not in the corpus | yes |
+| `eval/test_v4.jsonl` | 30-question final test set | yes |
 | `rewrites/gemini_teacher_dev.jsonl` | cached Gemini rewrites of the 50 development questions | yes |
 | `train/pairs_v1.jsonl`, `train/pairs_v2.jsonl` | M3: (question, teacher rewrite) training pairs with a `split` field ([`train/README.md`](train/README.md)) | yes |
 | `train/MANIFEST.json` | M3: SHA-256, size and source commit of every copied M3 data file | yes |
 | `prompts/` | M3: question generation and teacher rewrite prompts | yes |
 
-Held-out test sets are not part of this repository and are not used before the final milestone.
+The final test set is not used in M2 or M3.
+
+## Final test set (`eval/test_v4.jsonl`)
+
+30 questions (q091-q120), produced for the final test, in the format of the development set: `senaryo` = scenario (22), `paraphrase` (8). Each has one evidence fact; a nested list gives acceptable alternatives for it.
+
+Checked on 2026-12-22, before any retrieval or rewrite run on these questions:
+
+| Check | Result | Limit |
+|---|---|---|
+| Evidence (every alternative) verbatim in a 192/48 chunk | 30 of 30 | all |
+| Highest word 3-gram Jaccard to a training question (`train/pairs_v2.jsonl`) | 0.056 | < 0.30 |
+| Highest e5 cosine to a training question | 0.9167 | < 0.92 |
+| Evidence sharing an 8-word sequence with a training chunk | 0 | 0 |
+| Highest e5 cosine of evidence to a training chunk | 0.8828 | < 0.8846 |
+
+Draft questions too close to the training data were replaced during these checks. Student v2's training data was built before this set existed, so its chunks were not excluded from training the way the earlier evaluation sets' were; the checks above are what covers this.
 
 ## Development set (`eval/dev.jsonl`)
 
@@ -37,11 +54,12 @@ The rewrite prompt (system instruction, Turkish) asks the model to rewrite the q
 
 ## Provenance
 
-The question sets and the rewrite cache are copied unchanged from the author's earlier project [kvkk-rag](https://github.com/EmirhanHasirci11/kvkk-rag) (commit `f03c563`): `eval/golden.jsonl` -> `eval/dev.jsonl`, `eval/abstention.jsonl`, `results/rewrites_v1.jsonl` -> `rewrites/gemini_teacher_dev.jsonl`.
+The development and abstention sets and the rewrite cache are copied unchanged from the author's earlier project [kvkk-rag](https://github.com/EmirhanHasirci11/kvkk-rag) (commit `f03c563`): `eval/golden.jsonl` -> `eval/dev.jsonl`, `eval/abstention.jsonl`, `results/rewrites_v1.jsonl` -> `rewrites/gemini_teacher_dev.jsonl`.
 
 | File | SHA-256 |
 |---|---|
 | `eval/dev.jsonl` | `43cab61ce1627950d59f02ca883f834f7a7156e272a32240320bf9e88fff73b5` |
+| `eval/test_v4.jsonl` | `52e21394310ef2c95c39a748e79c29a591948fa91304629d866756f225285b14` |
 | `eval/abstention.jsonl` | `3a552413f725c701fb1b09669672160ba64dc915c6a3426b188c8e73712a18a9` |
 | `rewrites/gemini_teacher_dev.jsonl` | `6d3a2469c096390541997a7496ae54442c29af7843d5f6c777bfeea5cbf10993` |
 
