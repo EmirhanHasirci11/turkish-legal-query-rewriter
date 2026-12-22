@@ -1,0 +1,12 @@
+{
+  "gguf": "qlora_v2_llama3.1-8b-Q6_K.gguf",
+  "gguf_bytes": 6596011072,
+  "gguf_sha256": "c8852f3877323e08040fba863a8dd2e6b048ee78623472f101119c1f4fd78574",
+  "llama_cpp": "b11696",
+  "gpu": "NVIDIA GeForce RTX 3080",
+  "date": "2026-12-22 22:48:15",
+  "n": 30,
+  "latency_p50_s": 0.776,
+  "latency_p95_s": 1.376,
+  "truncated": 0
+}
