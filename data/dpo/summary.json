@@ -1,0 +1,27 @@
+{
+  "train_questions": 1284,
+  "dropped_questions": 0,
+  "dropped_chunks": {},
+  "kept_questions": 1284,
+  "samples": 10272,
+  "pool_chunks": 436,
+  "source_in_top5": {
+    "no_rewrite": 0.6931464174454829,
+    "samples": 0.7235202492211839
+  },
+  "samples_rank_over_10": 0.1678348909657321,
+  "not_allowed_as_chosen": {
+    "new_number": 1314,
+    "answers": 43,
+    "truncated": 0
+  },
+  "pairs_strict": 307,
+  "relaxed": false,
+  "pairs": 307,
+  "questions_with_pairs": 228,
+  "mean_words": {
+    "chosen": 24.5,
+    "rejected": 25.3
+  },
+  "train_dpo": true
+}
