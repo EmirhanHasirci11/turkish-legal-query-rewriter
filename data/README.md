@@ -8,6 +8,7 @@
 | `eval/dev.jsonl` | 50-question development set | yes |
 | `eval/abstention.jsonl` | 10 questions whose answer is not in the corpus | yes |
 | `eval/test_v4.jsonl` | 30-question final test set | yes |
+| `eval/test_v3.jsonl` | 20-question earlier test set, run on 2026-10-20 | yes |
 | `rewrites/gemini_teacher_dev.jsonl` | cached Gemini rewrites of the 50 development questions | yes |
 | `train/pairs_v1.jsonl`, `train/pairs_v2.jsonl` | M3: (question, teacher rewrite) training pairs with a `split` field ([`train/README.md`](train/README.md)) | yes |
 | `train/MANIFEST.json` | M3: SHA-256, size and source commit of every copied M3 data file | yes |
@@ -30,6 +31,10 @@ Checked on 2026-12-22, before any retrieval or rewrite run on these questions:
 | Highest e5 cosine of evidence to a training chunk | 0.8828 | < 0.8846 |
 
 Draft questions too close to the training data were replaced during these checks. Student v2's training data was built before this set existed, so its chunks were not excluded from training the way the earlier evaluation sets' were; the checks above are what covers this.
+
+## Earlier test set (`eval/test_v3.jsonl`)
+
+20 questions (q071-q090), copied unchanged from [kvkk-rewriter](https://github.com/EmirhanHasirci11/kvkk-rewriter) (commit `fa20e90`). The full pipeline was run on it once, on 2026-10-20; the final test reports those saved results and adds only the four baselines that were missing.
 
 ## Development set (`eval/dev.jsonl`)
 
@@ -60,6 +65,7 @@ The development and abstention sets and the rewrite cache are copied unchanged f
 |---|---|
 | `eval/dev.jsonl` | `43cab61ce1627950d59f02ca883f834f7a7156e272a32240320bf9e88fff73b5` |
 | `eval/test_v4.jsonl` | `52e21394310ef2c95c39a748e79c29a591948fa91304629d866756f225285b14` |
+| `eval/test_v3.jsonl` | `cc24b16babb581eca6fd7339c9816301f8b4b9112906738762a8b6746ea699f1` |
 | `eval/abstention.jsonl` | `3a552413f725c701fb1b09669672160ba64dc915c6a3426b188c8e73712a18a9` |
 | `rewrites/gemini_teacher_dev.jsonl` | `6d3a2469c096390541997a7496ae54442c29af7843d5f6c777bfeea5cbf10993` |
 
