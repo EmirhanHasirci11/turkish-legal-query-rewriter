@@ -15,3 +15,5 @@
 | 11 | LoRA dropout is off during DPO | The reference log-probabilities are computed without dropout; with it the two sides would differ by noise |
 | 12 | Batch: 8 pairs per step in micro-batches of 4, halved automatically if memory runs out | The step size, and so the result, stays the same when the micro-batch shrinks |
 | 13 | Answers identical in input are requested once | Same model, prompt, chunks and temperature 0; saves cost and removes noise between systems |
+| 14 | The dev comparison uses v2's committed bf16 rewrites (`data/rewrites/students/`), made on a Colab L4 with the same code | Their scores are already published in `results/m3_v1`; the notebook's fresh v2 run only checks the adapter |
+| 15 | The notebook is uploaded with its code and data inside (`colab/dpo_colab.ipynb`, git-ignored) | Nothing is pushed in this stage, so Colab cannot clone the current code; the file holds corpus text, which is not in git |
