@@ -1,0 +1,10 @@
+set,system,n,correct,correct_share,grounded,grounded_n,grounded_share,no_info,only_no_info
+30 new (test_v4),no rewrite,30,18,0.6,21,21,1.0,9,9
+30 new (test_v4),teacher,30,22,0.7333,26,26,1.0,4,4
+30 new (test_v4),student v2 Q6_K,30,21,0.7,25,25,1.0,5,5
+20 old (test_v3),no rewrite,20,13,0.65,18,18,1.0,2,2
+20 old (test_v3),teacher,20,14,0.7,19,19,1.0,1,1
+20 old (test_v3),student v2 Q6_K,20,14,0.7,19,19,1.0,1,1
+50 total,no rewrite,50,31,0.62,39,39,1.0,11,11
+50 total,teacher,50,36,0.72,45,45,1.0,5,5
+50 total,student v2 Q6_K,50,35,0.7,44,44,1.0,6,6
