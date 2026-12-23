@@ -39,7 +39,8 @@ def sum_logps(model, batch: list[dict], pad_id: int):
 
 
 def train(hf_id: str, v2_dir: Path, pairs: list[dict], out_dir: Path, token=None, cfg: dict = CONFIG, log=print,
-          four_bit: bool = True) -> dict:
+          four_bit: bool = True, small_gpu: bool = False) -> dict:
+    """small_gpu: keep the frozen embedding and output matrices in bf16 instead of float32 (saves about 2 GB)."""
     import torch
     from peft import PeftModel, prepare_model_for_kbit_training
     from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig, get_cosine_schedule_with_warmup
@@ -64,8 +65,15 @@ def train(hf_id: str, v2_dir: Path, pairs: list[dict], out_dir: Path, token=None
         kw["quantization_config"] = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4",
                                                        bnb_4bit_use_double_quant=True, bnb_4bit_compute_dtype=torch.bfloat16)
     base = AutoModelForCausalLM.from_pretrained(hf_id, **kw)
-    base = prepare_model_for_kbit_training(base, use_gradient_checkpointing=True,
-                                           gradient_checkpointing_kwargs={"use_reentrant": False})
+    if small_gpu:
+        for p in base.parameters():
+            p.requires_grad = False
+            if p.ndim == 1:    # the norms in float32, as prepare_model_for_kbit_training does
+                p.data = p.data.float()
+        base.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+    else:
+        base = prepare_model_for_kbit_training(base, use_gradient_checkpointing=True,
+                                               gradient_checkpointing_kwargs={"use_reentrant": False})
     model = PeftModel.from_pretrained(base, str(v2_dir), is_trainable=True)
     for m in model.modules():
         if isinstance(m, torch.nn.Dropout):

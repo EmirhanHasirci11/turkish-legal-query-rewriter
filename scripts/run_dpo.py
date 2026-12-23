@@ -92,7 +92,8 @@ def main():
     ap.add_argument("zip", nargs="?", type=Path)
     args = ap.parse_args()
     if args.step == "import":
-        found = [p for p in (paths.ROOT / "colab/dpo_v1_results.zip", paths.ROOT / "colab/dpo_v1_a100_results.zip") if p.exists()]
+        found = [p for p in (paths.ROOT / "colab/dpo_v1_results.zip", paths.ROOT / "colab/dpo_v1_a100_results.zip",
+                             paths.ROOT / "colab/dpo_v1_local_results.zip") if p.exists()]
         if not args.zip and not found:
             sys.exit("no result zip in colab/")
         return import_zip(args.zip or found[0])    # the L4 run is used if both exist (docs/dpo_rule.md)
@@ -114,7 +115,7 @@ def main():
         again = {t: source_recall(ranker, val, {r["id"]: r["rewrite"] for r in read_jsonl(RW / f"{f}_val.jsonl")})
                  for t, f in [("v2", "v2"), *((f"epoch{e}", f"dpo_epoch{e}") for e in (1, 2, 3))]}
         dev = load_dev()
-        # v2 on the GPU type DPO ran on: the committed L4 rewrites, or the ones made in the same A100 session
+        # v2 on the GPU and precision DPO ran on: the committed L4 rewrites, or the ones made in the same A100 / local run
         gpu = json.loads((REC / "run.json").read_text(encoding="utf-8"))["gpu"]
         on_l4 = "L4" in gpu
         systems = {"v2": rewrites_for(V2_DEV if on_l4 else RW / "v2_dev.jsonl", dev), "dpo": rewrites_for(RW / f"dpo_epoch{best}_dev.jsonl", dev)}
@@ -140,7 +141,7 @@ def main():
 
     v3, v4 = read_jsonl(TEST_V3), read_jsonl(TEST_V4)
     systems = {n: {**rewrites_for(RW / f"{f}_test_v3.jsonl", v3), **rewrites_for(RW / f"{f}_test_v4.jsonl", v4)}
-               for n, f in (("v2-bf16", "v2"), ("dpo", f"dpo_epoch{best}"))}
+               for n, f in (("v2-same-run", "v2"), ("dpo", f"dpo_epoch{best}"))}
     per_q, rankings = score(v4 + v3, systems, *tools)
     per_q.insert(0, "set", ["test_v4"] * len(v4) + ["test_v3"] * len(v3))
     save("dpo_test", per_q, rankings)

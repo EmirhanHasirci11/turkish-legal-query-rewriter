@@ -130,14 +130,14 @@ def dpo_part():
     old = pd.read_csv(paths.RESULTS / "test_v4/per_question.csv")
     d = t.merge(old.drop(columns="set"), on="id", validate="one_to_one")
     cols = [("no rewrite", "pipe-none"), ("teacher", "pipe-teacher"), ("student v2 Q6_K", "pipe-student"),
-            ("student v2 bf16", "v2-bf16/pipe"), ("**DPO (descriptive)**", "dpo/pipe")]
+            ("student v2, same run as DPO", "v2-same-run/pipe"), ("**DPO (descriptive)**", "dpo/pipe")]
     rows, comps, summ = [], [], []
     for name, sets in SETS:
         p = d[d["set"].isin(sets)]
         rows.append([name, len(p), *(f"{p[f'{c} R@5'].mean():.2f}" for _, c in cols)])
         summ += [{"set": name, "system": c, **{f"R@{k}": p[f"{c} R@{k}"].mean() for k in (1, 3, 5, 10, 30)}}
-                 for c in [c for _, c in cols] + ["v2-bf16/hybrid", "dpo/hybrid"]]
-        comps += [{"set": name, **compare(p, "dpo/pipe", b)} for b in ("v2-bf16/pipe", "pipe-student", "pipe-teacher", "pipe-none")]
+                 for c in [c for _, c in cols] + ["v2-same-run/hybrid", "dpo/hybrid"]]
+        comps += [{"set": name, **compare(p, "dpo/pipe", b)} for b in ("v2-same-run/pipe", "pipe-student", "pipe-teacher", "pipe-none")]
     to_csv(pd.DataFrame(summ).round(4), "dpo_summary.csv")
     to_csv(pd.DataFrame([{**c, "gained": " ".join(c["gained"]), "lost": " ".join(c["lost"])} for c in comps]).round(4),
            "dpo_comparisons.csv")

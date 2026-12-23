@@ -47,3 +47,12 @@ The 50 test questions are run once after that. Their results for the other syste
 The notebook also exists for a Colab A100, because an L4 could not be reached. Training, data, settings and limits are the
 same. If DPO runs on an A100, it is compared with v2 rewrites made in the same A100 session, so both sides still use one GPU
 type, and the report says so. If both runs finish, the L4 run is the result; the A100 run is not scored.
+
+## Addition of 2026-12-23, before any training: a local RTX 3080 if Colab gives no GPU
+
+`scripts/train_dpo_local.py` does what the notebook does on a 10 GB RTX 3080. Data, loss, learning rate, step size (8 pairs),
+epochs, seed, epoch choice and the 0.06 limits are the same. Differences: micro-batches of 1 pair, the frozen embedding and
+output matrices stay in bf16, and all rewrites (v2, every epoch on validation, the chosen epoch on dev and test) are made with
+the 4-bit NF4 model and the adapter on top, because the merged bf16 model does not fit. DPO is compared with v2 rewrites made in
+the same way on the same card. Only one run is scored: the L4 run if it is finished before the local results are scored,
+otherwise the local run. The report says which one it is.
