@@ -114,7 +114,9 @@ def dpo_part():
     if not (OUT / "dpo_dev.json").exists():
         return text
     dev = json.loads((OUT / "dpo_dev.json").read_text(encoding="utf-8"))
-    text += [f"Epoch {dev['epoch']} was chosen on the 63 validation questions. Validation R@5: "
+    text += [f"Trained on {dev['gpu']}; DPO and v2 rewrites made on the same card with the same precision ("
+             "training/records/dpo_v1/run.json).", "",
+             f"Epoch {dev['epoch']} was chosen on the 63 validation questions. Validation R@5: "
              + ", ".join(f"{k} {v:.3f}" for k, v in dev["val_R@5_colab"].items()) + ".", "", "Development set (50 questions), Recall@5:", ""]
     names = {"hybrid": "before the reranker", "pipe": "full pipeline"}
     text += md(["Stage", "Student v2", "DPO", "Difference", "Gained", "Lost", "Sign test p", "Rule (0.06)"],

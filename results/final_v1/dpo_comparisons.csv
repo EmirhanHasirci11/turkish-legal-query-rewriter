@@ -1,0 +1,13 @@
+set,system,baseline,n,gained,lost,net,delta,sign_test_p
+30 new (test_v4),dpo/pipe,v2-same-run/pipe,30,q094 q105,q095 q104,0,0.0,1.0
+30 new (test_v4),dpo/pipe,pipe-student,30,q105,q104,0,0.0,1.0
+30 new (test_v4),dpo/pipe,pipe-teacher,30,q105,q095 q104,-1,-0.0333,1.0
+30 new (test_v4),dpo/pipe,pipe-none,30,q094 q103 q105,,3,0.1,0.25
+20 old (test_v3),dpo/pipe,v2-same-run/pipe,20,,,0,0.0,1.0
+20 old (test_v3),dpo/pipe,pipe-student,20,,,0,0.0,1.0
+20 old (test_v3),dpo/pipe,pipe-teacher,20,,,0,0.0,1.0
+20 old (test_v3),dpo/pipe,pipe-none,20,q090,,1,0.05,1.0
+50 total,dpo/pipe,v2-same-run/pipe,50,q094 q105,q095 q104,0,0.0,1.0
+50 total,dpo/pipe,pipe-student,50,q105,q104,0,0.0,1.0
+50 total,dpo/pipe,pipe-teacher,50,q105,q095 q104,-1,-0.02,1.0
+50 total,dpo/pipe,pipe-none,50,q094 q103 q105 q090,,4,0.08,0.125

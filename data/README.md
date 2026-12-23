@@ -12,6 +12,8 @@
 | `rewrites/gemini_teacher_dev.jsonl` | cached Gemini rewrites of the 50 development questions | yes |
 | `train/pairs_v1.jsonl`, `train/pairs_v2.jsonl` | M3: (question, teacher rewrite) training pairs with a `split` field ([`train/README.md`](train/README.md)) | yes |
 | `train/MANIFEST.json` | M3: SHA-256, size and source commit of every copied M3 data file | yes |
+| `dpo/` | final stage: sampled rewrites, source chunk ranks and DPO pairs; `pool.jsonl` (chunk texts) is rebuilt by `scripts/build_dpo.py --pool-only` and not in git | yes |
+| `rewrites/dpo_v1/` | final stage: rewrites of DPO and of student v2 made in the same run | yes |
 | `prompts/` | M3: question generation and teacher rewrite prompts | yes |
 
 The final test set is not used in M2 or M3.
@@ -53,7 +55,7 @@ Tables and figures show the types in English (scenario, direct, multi-fact); the
 
 ## Gemini teacher rewrites (`rewrites/gemini_teacher_dev.jsonl`)
 
-One rewrite per development question, produced earlier by `gemini-3.8-flash` (default thinking, temperature 0) with the prompt below, and cached. The M2 experiments read this file; no M2 or M3 step calls an LLM or reads an API key (only the final test's `scripts/teacher_rewrites.py` does). Fields: `id`, `question`, `rewrite`, and the logged `input_tokens`, `output_tokens` and `cost_usd` of the original call (total $0.159 for 50 questions).
+One rewrite per development question, produced earlier by `gemini-3.8-flash` (default thinking, temperature 0) with the prompt below, and cached. The M2 experiments read this file; no M2 or M3 step calls an LLM or reads an API key (only the final test's `scripts/teacher_rewrites.py` and the final stage's `scripts/answer_eval.py` do). Fields: `id`, `question`, `rewrite`, and the logged `input_tokens`, `output_tokens` and `cost_usd` of the original call (total $0.159 for 50 questions).
 
 The rewrite prompt (system instruction, Turkish) asks the model to rewrite the question in the legal wording of Law 6698 and its regulation, communiqué and guides, for use as a search query, with five rules: do not answer, only rewrite; add no number, period, amount, article number or fact not in the question; map everyday words to their legal terms (e.g. "müşteri" / "kullanıcı" -> "ilgili kişi", "şirket" -> "veri sorumlusu", "bilgi" -> "kişisel veri"); keep the meaning, neither narrower nor broader; at most two sentences, return only the rewritten query. The prompt contains no example taken from the development set.
 

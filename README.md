@@ -5,7 +5,7 @@ and how the law is written. A user asks *"Sitemiz hacklendi, kime haber vermeliy
 about *"kanuni olmayan yollarla elde edilmesi"* and *"Kurula bildirir"*, without a single word in common.
 
 This is a BIL539 term project. The repository grows milestone by milestone; **this version holds Milestones 2 and
-3 and the final test**. M2: the corpus, the evaluation data, and the retrieval baselines that later milestones are measured against,
+3, the final test, and the final stage (DPO and an evaluation of the answers)**. M2: the corpus, the evaluation data, and the retrieval baselines that later milestones are measured against,
 including retrieval with rewrites from a large teacher model (Gemini). M3: small students distilled from the teacher
 with QLoRA, the reranked pipeline, a new reranking experiment (E-11), error and bias analysis, and compute cost.
 Every M2 and M3 number is on the 50-question development set; the final test set (`data/eval/test_v4.jsonl`) is not
@@ -44,6 +44,53 @@ test_v3 and total rows are descriptive: the rule applies to the 30 new questions
 - **Cost and latency.** The 30 teacher rewrites cost $0.098. The student takes 0.78 s per rewrite (p50) on the RTX 3080.
 
 All comparisons with question ids, and R@1 to R@30: [`results/test_v4/report.md`](results/test_v4/report.md).
+
+## Final stage at a glance: DPO and answers
+
+Rules written before the results: [`docs/dpo_rule.md`](docs/dpo_rule.md), [`docs/answer_eval_rule.md`](docs/answer_eval_rule.md).
+Decisions made on the way: [`docs/final_decisions.md`](docs/final_decisions.md). All tables: [`results/final_v1/report.md`](results/final_v1/report.md).
+
+**DPO changes nothing measurable.** Student v2 sampled 8 rewrites for each of its 1,284 training questions; a rewrite that puts
+the source chunk in the top 5 is preferred over one that leaves it below rank 10. This gave 307 pairs from 228 questions.
+Recall@5 on the development set, DPO against v2:
+
+| Stage | Student v2 | DPO | Difference | Gained | Lost | Rule (0.06) |
+|---|---|---|---|---|---|---|
+| Before the reranker (hybrid) | 0.67 | 0.67 | 0.00 | q020, q048, q049, q050 | q002, q003, q024, q027 | noise |
+| Full pipeline | 0.82 | 0.82 | 0.00 | q017 | q019 | noise |
+
+Full pipeline on the test questions. The other systems' results were known before, so the DPO column is **descriptive**:
+
+| Set | No rewrite | Teacher | Student v2 Q6_K | Student v2, same run as DPO | DPO (descriptive) |
+|---|---|---|---|---|---|
+| 30 new (`test_v4`) | 0.60 | 0.73 | 0.70 | 0.70 | 0.70 |
+| 20 old (`test_v3`) | 0.65 | 0.70 | 0.70 | 0.70 | 0.70 |
+| 50 total | 0.62 | 0.72 | 0.70 | 0.70 | 0.70 |
+
+- Against v2 of the same run, DPO gains q094 and q105 and loses q095 and q104.
+- **DPO ran on a local RTX 3080, not on a Colab L4**, because Colab gave no GPU. The merged bf16 model does not fit in 10 GB, so
+  both v2 and DPO rewrites were made with the 4-bit (NF4) model. This lowers v2 itself: 0.67 before the reranker against 0.77
+  with bf16, 0.82 against 0.84 in the full pipeline. The DPO comparison is within 4-bit only.
+- **The pairs were memorized.** The training loss falls from 0.69 to 0.04 by the end of epoch 2 and to about 0.001 in epoch 3.
+  Epoch 2 was used: validation R@5 0.587 (v2), 0.651, 0.667, 0.667 (epochs 1 to 3), that is 5 of 63 questions over v2. The gain
+  did not carry over to the development set.
+
+**Answers follow retrieval.** gemini-3.8-flash answered the 50 test questions from each pipeline's top 5 chunks, and the same model
+graded the answers without seeing the system name:
+
+| System | Correct | Grounded | "No information" |
+|---|---|---|---|
+| No rewrite | 0.62 (31 of 50) | 39 of 39 | 11 |
+| Teacher rewrite | 0.72 (36) | 45 of 45 | 5 |
+| Student v2 Q6_K | 0.70 (35) | 44 of 44 | 6 |
+
+- Student against no rewrite: gains q090, q094, q103, q104, loses none (sign test p = 0.125): above the noise limit, **not
+  statistically significant**. Student against the teacher: loses q095 (noise).
+- An answer was graded correct exactly when the evidence was in the top 5, so on these questions Correct equals Recall@5.
+- **Human check.** On 20 answers shown in full, a person agreed with the grader on 15 (0.75, Cohen's kappa 0.42). All 5
+  disagreements are answers the person accepted and the grader did not. An earlier sheet of 20 other answers gave 0.65 (kappa
+  0.34), but the spreadsheet showed only the first lines of the answers.
+- Gemini cost of this stage: $0.86.
 
 ## M3 results at a glance
 
@@ -207,6 +254,7 @@ evidence ranks, which experiment finds it, its rewrite) and [`results/m2_v1/eda.
 ```
 run_m2.sh                    one command for every M2 result (bash; Git Bash on Windows)
 run_m3.sh                    one command for every M3 result
+run_final.sh                 recompute and check the final stage from the committed files
 requirements.txt             pinned dependencies (local runs)
 requirements-colab.txt       M3: extra packages for training on Colab
 tlqr/                        library code
@@ -252,6 +300,12 @@ reference/                   kvkk-rag's and (M3) kvkk-rewriter's per-question nu
 results/m2_v1/, m3_v1/       results of the M2 and M3 runs
 figures/m2_v1/, m3_v1/       figures of the M2 and M3 runs
 docs/test_v4_rule.md         final test: the rule, committed before the run
+docs/dpo_rule.md, answer_eval_rule.md, final_decisions.md   final stage: rules and decisions
+scripts/sample_dpo.py, build_dpo.py, train_dpo_local.py, run_dpo.py   final stage: DPO data, training, evaluation
+scripts/final_contexts.py, answer_eval.py, human_*.py, report_final.py   final stage: answers, grading, report
+notebooks/dpo.ipynb          the same DPO training for Colab (not the run that is reported)
+data/dpo/                    samples, ranks and the 307 DPO pairs
+results/final_v1/, figures/final_v1/   final stage: results and figures
 results/test_v4/             final test: rewrites, rankings, scores, report
 tests/                       unit tests (no model download)
 ```
@@ -308,13 +362,28 @@ of the notebook are scored with `python scripts/run_experiments_m3.py --rewrites
 
 The final test was run with the steps below. The run refuses to start if scores exist; `report_test_v4.py` rebuilds the
 tables from the saved per-question values. The student needs the GGUF model and llama.cpp from kvkk-rewriter (not in
-git); `teacher_rewrites.py` is the only script here that calls an LLM (paid) and reads an API key.
+git); `teacher_rewrites.py` and, in the final stage, `answer_eval.py` are the only scripts that call an LLM (paid) and read an API key.
 
 ```
 python scripts/teacher_rewrites.py data/eval/test_v4.jsonl results/test_v4/rewrites_teacher.jsonl --env <.env> --max-usd 0.15
 python scripts/gguf_rewrites.py data/eval/test_v4.jsonl results/test_v4/rewrites_student_v2_q6k.jsonl
 python scripts/run_test_v4.py
 python scripts/report_test_v4.py
+```
+
+The final stage is rebuilt from the committed files with `./run_final.sh`: it recomputes every DPO score from the saved rewrites,
+compares it with the saved one, and writes the tables and figures. It trains nothing and calls no LLM. The files were made with:
+
+```
+python scripts/sample_dpo.py                                  # 10,272 rewrites, about 50 min on an RTX 3080
+python scripts/build_dpo.py                                   # pairs; needs kvkk-rewriter next to this repository
+python scripts/train_dpo_local.py <v2 adapter directory>      # about 60 min; or notebooks/dpo.ipynb on Colab
+python scripts/run_dpo.py import && python scripts/run_dpo.py dev && python scripts/run_dpo.py test
+python scripts/final_contexts.py
+python scripts/answer_eval.py answers --env <.env> && python scripts/answer_eval.py judge --env <.env>    # paid, limit $2
+python scripts/answer_eval.py human && python scripts/human_check_page.py
+python scripts/human_agreement.py && python scripts/human_agreement.py human_check_2
+python scripts/report_final.py
 ```
 
 The M2 steps can also be run one by one:
@@ -407,6 +476,10 @@ retrieved, not whether another passage would also answer the question.
 
 - Final test: 30 questions, one question is 0.033, so only large differences could show. Student v2's training data was
   built before the set existed; the set was checked against it afterwards ([`data/README.md`](data/README.md)).
+- DPO: one run, one seed, 307 pairs. The preference signal is the rank of one source chunk, so a good rewrite that finds another
+  valid passage counts as bad. Another setting or more pairs could give another result.
+- Answers: the grader is the model that wrote the answers. The human check is one person and 40 answers, too few to compare the
+  systems, and the person was stricter in one sheet and more lenient in the other.
 - 50 development questions: one question is 0.02, and the direct (4) and multi-fact (3) types are too small to read on their
   own. Differences under about 0.06 are not claimed.
 - One person wrote all development questions; they were also used to build the earlier system, so they are a development set,
