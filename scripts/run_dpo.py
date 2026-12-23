@@ -2,6 +2,7 @@
 
   python scripts/run_dpo.py import [ZIP]   colab/dpo_v1_results.zip (or dpo_v1_a100_results.zip) -> data/rewrites/dpo_v1/ and training/records/dpo_v1/
   python scripts/run_dpo.py dev            development set, DPO against v2, before and after the reranker
+  python scripts/run_dpo.py check          recompute dev and test from the saved rewrites; must equal the saved files
   python scripts/run_dpo.py test           the 50 test questions, once, after dev; descriptive
 """
 import argparse
@@ -88,7 +89,7 @@ def save(name, per_q, rankings):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("step", choices=["import", "dev", "test"])
+    ap.add_argument("step", choices=["import", "dev", "test", "check"])
     ap.add_argument("zip", nargs="?", type=Path)
     args = ap.parse_args()
     if args.step == "import":
@@ -98,7 +99,7 @@ def main():
             sys.exit("no result zip in colab/")
         return import_zip(args.zip or found[0])    # the L4 run is used if both exist (docs/dpo_rule.md)
     OUT.mkdir(parents=True, exist_ok=True)
-    if (OUT / f"dpo_{args.step}_per_question.csv").exists():
+    if args.step != "check" and (OUT / f"dpo_{args.step}_per_question.csv").exists():
         sys.exit(f"dpo_{args.step} exists in {OUT}: it is run once")
     if args.step == "test" and not (OUT / "dpo_dev.json").exists():
         sys.exit("run dev first")
@@ -106,6 +107,23 @@ def main():
     best = choice["chosen_epoch"]
     chunks = chunk_corpus(load_corpus(), CHUNK_SIZE, CHUNK_OVERLAP)
     tools = (Retriever(chunks, depth=DEPTH, k_rrf=K_RRF), Reranker(), chunks)
+
+    if args.step == "check":
+        dev, test = load_dev(), read_jsonl(TEST_V4) + read_jsonl(TEST_V3)
+        on_l4 = "L4" in json.loads((REC / "run.json").read_text(encoding="utf-8"))["gpu"]
+        both = lambda f: {r["id"]: r["rewrite"] for n in ("test_v3", "test_v4") for r in read_jsonl(RW / f"{f}_{n}.jsonl")}  # noqa: E731
+        bad = 0
+        for name, qs, systems in (
+                ("dpo_dev", dev, {"v2": rewrites_for(V2_DEV if on_l4 else RW / "v2_dev.jsonl", dev),
+                                  "dpo": rewrites_for(RW / f"dpo_epoch{best}_dev.jsonl", dev)}),
+                ("dpo_test", test, {"v2-same-run": both("v2"), "dpo": both(f"dpo_epoch{best}")})):
+            got, _ = score(qs, systems, *tools)
+            old = pd.read_csv(OUT / f"{name}_per_question.csv").set_index("id").loc[got["id"]]
+            cols = [c for c in got if "R@" in c]
+            n = int((abs(got[cols].values - old[cols].values) > 1e-9).sum())
+            print(f"{name}: {n} of {len(cols) * len(got)} recall values differ from the saved run")
+            bad += n
+        sys.exit(1 if bad else 0)
 
     if args.step == "dev":
         # the epoch choice, recomputed here from the validation rewrites
