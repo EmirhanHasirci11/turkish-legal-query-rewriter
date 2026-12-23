@@ -1,0 +1,29 @@
+11:39:57 start: NVIDIA GeForce RTX 3080, 307 pairs
+11:43:53 v2 dev: 50 rewrites, truncated 0, p50 4.049 s
+11:49:57 v2 val: 63 rewrites, truncated 0, p50 5.441 s
+11:51:37 v2 test_v3: 20 rewrites, truncated 0, p50 4.831 s
+11:54:16 v2 test_v4: 30 rewrites, truncated 0, p50 5.268 s
+11:54:16 v2 dev rewrites identical to the committed bf16 ones: 3 of 50 (4-bit here)
+11:58:08 epoch 1 step 10/39 loss 0.9333 margin -3.39 1.4 min
+11:59:28 epoch 1 step 20/39 loss 0.6258 margin 4.66 2.7 min
+12:00:47 epoch 1 step 30/39 loss 0.6442 margin 5.30 4.0 min
+12:01:54 epoch 1 step 39/39 loss 0.5022 margin 6.78 5.1 min
+12:02:14 epoch 1 saved
+12:03:35 epoch 2 step 10/39 loss 0.0324 margin 50.31 1.3 min
+12:04:54 epoch 2 step 20/39 loss 0.0539 margin 48.20 2.7 min
+12:06:13 epoch 2 step 30/39 loss 0.0083 margin 53.02 4.0 min
+12:07:20 epoch 2 step 39/39 loss 0.0358 margin 84.03 5.1 min
+12:07:40 epoch 2 saved
+12:09:00 epoch 3 step 10/39 loss 0.0026 margin 69.82 1.3 min
+12:10:18 epoch 3 step 20/39 loss 0.0055 margin 61.87 2.6 min
+12:11:37 epoch 3 step 30/39 loss 0.0006 margin 80.36 4.0 min
+12:12:44 epoch 3 step 39/39 loss 0.0009 margin 100.52 5.1 min
+12:13:04 epoch 3 saved
+12:19:08 dpo_epoch1 val: 63 rewrites, truncated 0, p50 5.423 s
+12:25:40 dpo_epoch2 val: 63 rewrites, truncated 0, p50 5.879 s
+12:32:06 dpo_epoch3 val: 63 rewrites, truncated 0, p50 5.816 s
+12:32:18 epoch choice: {'val_R@5': {'no_rewrite': 0.6190476190476191, 'v2': 0.5873015873015873, 'epoch1': 0.6507936507936508, 'epoch2': 0.6666666666666666, 'epoch3': 0.6666666666666666}, 'chosen_epoch': 2}
+12:36:09 dpo_epoch2 dev: 50 rewrites, truncated 0, p50 4.216 s
+12:37:56 dpo_epoch2 test_v3: 20 rewrites, truncated 0, p50 5.395 s
+12:40:42 dpo_epoch2 test_v4: 30 rewrites, truncated 0, p50 5.213 s
+12:40:42 ALL DONE

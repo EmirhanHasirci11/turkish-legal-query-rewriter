@@ -1,0 +1,12 @@
+{
+  "pairs_sha256": "5e9c79f9f4fac3d9d3920ac0f6bda01cd1a3d6f38687d212759e8a4542a82b97",
+  "pairs": 307,
+  "commit": "5fe6fb0c8ac53a50a73db3d27d4987f9fdc1f014",
+  "gpu": "NVIDIA GeForce RTX 3080",
+  "rewrites": "4-bit NF4 base with the adapter on top, greedy",
+  "torch": "2.14.1+cu130",
+  "transformers": "5.18.0",
+  "peft": "0.21.1",
+  "bitsandbytes": "0.50.2",
+  "v2_adapter_sha256": "906bac416fc11c458961c2ac094f4b00277629b9246be81e04217c457e421be6"
+}
