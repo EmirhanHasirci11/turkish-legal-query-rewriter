@@ -1,0 +1,39 @@
+{
+  "n": 20,
+  "agreement": 0.75,
+  "cohen_kappa": 0.419,
+  "human_correct": 17,
+  "llm_correct": 12,
+  "different": [
+    {
+      "no": "2",
+      "id": "q090",
+      "human": 1,
+      "llm": 0
+    },
+    {
+      "no": "3",
+      "id": "q105",
+      "human": 1,
+      "llm": 0
+    },
+    {
+      "no": "11",
+      "id": "q115",
+      "human": 1,
+      "llm": 0
+    },
+    {
+      "no": "15",
+      "id": "q072",
+      "human": 1,
+      "llm": 0
+    },
+    {
+      "no": "18",
+      "id": "q100",
+      "human": 1,
+      "llm": 0
+    }
+  ]
+}
