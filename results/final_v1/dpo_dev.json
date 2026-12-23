@@ -1,0 +1,80 @@
+{
+  "environment": {
+    "date": "2026-12-23 12:42:23",
+    "python": "3.13.15",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "device": "cuda",
+    "packages": {
+      "numpy": "2.5.3",
+      "pandas": "3.0.6",
+      "torch": "2.14.1+cu130",
+      "transformers": "5.18.0",
+      "sentence-transformers": "6.1.0",
+      "snowballstemmer": "3.1.1",
+      "pymupdf": "1.28.2",
+      "matplotlib": "3.11.2"
+    },
+    "git": {
+      "commit": "918542d38f375556fe1556c128d25ab1db52a521",
+      "dirty": false
+    }
+  },
+  "gpu": "NVIDIA GeForce RTX 3080",
+  "epoch": 2,
+  "val_R@5_colab": {
+    "no_rewrite": 0.6190476190476191,
+    "v2": 0.5873015873015873,
+    "epoch1": 0.6507936507936508,
+    "epoch2": 0.6666666666666666,
+    "epoch3": 0.6666666666666666
+  },
+  "val_R@5_local": {
+    "v2": 0.5873015873015873,
+    "epoch1": 0.6507936507936508,
+    "epoch2": 0.6666666666666666,
+    "epoch3": 0.6666666666666666
+  },
+  "v2_equals_m3_v1": false,
+  "comparisons": {
+    "hybrid": {
+      "dpo_R@5": 0.67,
+      "v2_R@5": 0.67,
+      "system": "dpo/hybrid",
+      "baseline": "v2/hybrid",
+      "n": 50,
+      "gained": [
+        "q020",
+        "q048",
+        "q049",
+        "q050"
+      ],
+      "lost": [
+        "q002",
+        "q003",
+        "q024",
+        "q027"
+      ],
+      "net": 0,
+      "delta": 0.0,
+      "sign_test_p": 1.0,
+      "verdict": "noise"
+    },
+    "pipe": {
+      "dpo_R@5": 0.82,
+      "v2_R@5": 0.82,
+      "system": "dpo/pipe",
+      "baseline": "v2/pipe",
+      "n": 50,
+      "gained": [
+        "q017"
+      ],
+      "lost": [
+        "q019"
+      ],
+      "net": 0,
+      "delta": 0.0,
+      "sign_test_p": 1.0,
+      "verdict": "noise"
+    }
+  }
+}
