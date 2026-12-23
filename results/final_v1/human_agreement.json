@@ -1,0 +1,51 @@
+{
+  "n": 20,
+  "agreement": 0.65,
+  "cohen_kappa": 0.34,
+  "human_correct": 7,
+  "llm_correct": 12,
+  "different": [
+    {
+      "no": "2",
+      "id": "q080",
+      "human": 0,
+      "llm": 1
+    },
+    {
+      "no": "4",
+      "id": "q117",
+      "human": 0,
+      "llm": 1
+    },
+    {
+      "no": "5",
+      "id": "q091",
+      "human": 1,
+      "llm": 0
+    },
+    {
+      "no": "6",
+      "id": "q089",
+      "human": 0,
+      "llm": 1
+    },
+    {
+      "no": "8",
+      "id": "q082",
+      "human": 0,
+      "llm": 1
+    },
+    {
+      "no": "12",
+      "id": "q077",
+      "human": 0,
+      "llm": 1
+    },
+    {
+      "no": "18",
+      "id": "q103",
+      "human": 0,
+      "llm": 1
+    }
+  ]
+}
