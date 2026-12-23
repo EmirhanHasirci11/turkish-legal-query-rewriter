@@ -17,3 +17,4 @@
 | 13 | Answers identical in input are requested once | Same model, prompt, chunks and temperature 0; saves cost and removes noise between systems |
 | 14 | The dev comparison uses v2's committed bf16 rewrites (`data/rewrites/students/`), made on a Colab L4 with the same code | Their scores are already published in `results/m3_v1`; the notebook's fresh v2 run only checks the adapter |
 | 15 | The notebook is uploaded with its code and data inside (`colab/dpo_colab.ipynb`, git-ignored) | Nothing is pushed in this stage, so Colab cannot clone the current code; the file holds corpus text, which is not in git |
+| 16 | A second notebook for an A100, with its own Drive folder and zip; the L4 run counts if both finish | No L4 was available for a while; fixing which run counts beforehand avoids choosing the better one |

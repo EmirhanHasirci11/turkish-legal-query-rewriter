@@ -1,6 +1,6 @@
 """DPO results (docs/dpo_rule.md). No LLM call.
 
-  python scripts/run_dpo.py import [ZIP]   colab/dpo_v1_results.zip -> data/rewrites/dpo_v1/ and training/records/dpo_v1/
+  python scripts/run_dpo.py import [ZIP]   colab/dpo_v1_results.zip (or dpo_v1_a100_results.zip) -> data/rewrites/dpo_v1/ and training/records/dpo_v1/
   python scripts/run_dpo.py dev            development set, DPO against v2, before and after the reranker
   python scripts/run_dpo.py test           the 50 test questions, once, after dev; descriptive
 """
@@ -89,10 +89,13 @@ def save(name, per_q, rankings):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("step", choices=["import", "dev", "test"])
-    ap.add_argument("zip", nargs="?", type=Path, default=paths.ROOT / "colab/dpo_v1_results.zip")
+    ap.add_argument("zip", nargs="?", type=Path)
     args = ap.parse_args()
     if args.step == "import":
-        return import_zip(args.zip)
+        found = [p for p in (paths.ROOT / "colab/dpo_v1_results.zip", paths.ROOT / "colab/dpo_v1_a100_results.zip") if p.exists()]
+        if not args.zip and not found:
+            sys.exit("no result zip in colab/")
+        return import_zip(args.zip or found[0])    # the L4 run is used if both exist (docs/dpo_rule.md)
     OUT.mkdir(parents=True, exist_ok=True)
     if (OUT / f"dpo_{args.step}_per_question.csv").exists():
         sys.exit(f"dpo_{args.step} exists in {OUT}: it is run once")
@@ -111,15 +114,21 @@ def main():
         again = {t: source_recall(ranker, val, {r["id"]: r["rewrite"] for r in read_jsonl(RW / f"{f}_val.jsonl")})
                  for t, f in [("v2", "v2"), *((f"epoch{e}", f"dpo_epoch{e}") for e in (1, 2, 3))]}
         dev = load_dev()
-        systems = {"v2": rewrites_for(V2_DEV, dev), "dpo": rewrites_for(RW / f"dpo_epoch{best}_dev.jsonl", dev)}
+        # v2 on the GPU type DPO ran on: the committed L4 rewrites, or the ones made in the same A100 session
+        gpu = json.loads((REC / "run.json").read_text(encoding="utf-8"))["gpu"]
+        on_l4 = "L4" in gpu
+        systems = {"v2": rewrites_for(V2_DEV if on_l4 else RW / "v2_dev.jsonl", dev), "dpo": rewrites_for(RW / f"dpo_epoch{best}_dev.jsonl", dev)}
         per_q, rankings = score(dev, systems, *tools)
         m3 = pd.read_csv(paths.RESULTS / "m3_v1/per_question.csv").set_index("id").loc[per_q["id"]]
+        same = True
         for here, there in (("v2/hybrid", "v2-llama/fuse"), ("v2/pipe", "v2-llama/pipe")):
             for k in KS:
                 if (abs(per_q[f"{here} R@{k}"].values - m3[f"{there} R@{k}"].values) > 1e-9).any():
-                    sys.exit(f"{here} R@{k} differs from results/m3_v1")
-        res = {"environment": environment(tools[0].model.device.type), "epoch": best, "val_R@5_colab": choice["val_R@5"],
-               "val_R@5_local": again, "v2_equals_m3_v1": True, "comparisons": {}}
+                    same = False
+                    if on_l4:
+                        sys.exit(f"{here} R@{k} differs from results/m3_v1")
+        res = {"environment": environment(tools[0].model.device.type), "gpu": gpu, "epoch": best, "val_R@5_colab": choice["val_R@5"],
+               "val_R@5_local": again, "v2_equals_m3_v1": same, "comparisons": {}}
         for stage in ("hybrid", "pipe"):
             c = compare(per_q, f"dpo/{stage}", f"v2/{stage}")
             res["comparisons"][stage] = {"dpo_R@5": per_q[f"dpo/{stage} R@5"].mean(), "v2_R@5": per_q[f"v2/{stage} R@5"].mean(),

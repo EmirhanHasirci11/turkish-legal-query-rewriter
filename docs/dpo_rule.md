@@ -41,3 +41,9 @@ DPO against student v2, both as bf16 merged models with greedy decoding on a Col
 
 The 50 test questions are run once after that. Their results for the other systems are already known, so the DPO test row is
 **descriptive** and no decision is based on it.
+
+## Addition of 2026-12-23, before any training: A100 if no L4 is available
+
+The notebook also exists for a Colab A100, because an L4 could not be reached. Training, data, settings and limits are the
+same. If DPO runs on an A100, it is compared with v2 rewrites made in the same A100 session, so both sides still use one GPU
+type, and the report says so. If both runs finish, the L4 run is the result; the A100 run is not scored.
