@@ -158,10 +158,14 @@ def main():
         text += dpo_part()
     if (OUT / "judgements.jsonl").exists():
         text += answers_part()
-    if (OUT / "human_agreement.json").exists():
-        h = json.loads((OUT / "human_agreement.json").read_text(encoding="utf-8"))
-        text += ["## Human check", "", f"{h['n']} answers: agreement {h['agreement']:.2f}, Cohen's kappa {h['cohen_kappa']}. "
-                 f"Correct: human {h['human_correct']}, grader {h['llm_correct']}.", ""]
+    checks = [("first sheet: the spreadsheet showed only the first lines of the answers", "human_agreement.json"),
+              ("second sheet: 20 other answers, shown in full", "human_agreement_2.json")]
+    checks = [(n, json.loads((OUT / f).read_text(encoding="utf-8"))) for n, f in checks if (OUT / f).exists()]
+    if checks:
+        text += ["## Human check of the grader (Correct, 0/1)", ""]
+        text += md(["Check", "n", "Agreement", "Cohen's kappa", "Correct: human", "Correct: grader", "Different"],
+                   [[n, h["n"], f"{h['agreement']:.2f}", h["cohen_kappa"], h["human_correct"], h["llm_correct"],
+                     ", ".join(d["id"] for d in h["different"]) or "-"] for n, h in checks])
     (OUT / "report.md").write_text("\n".join(text), encoding="utf-8", newline="\n")
     print("\n".join(text))
 

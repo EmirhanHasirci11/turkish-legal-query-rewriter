@@ -1,6 +1,7 @@
 """Agreement between the filled-in results/final_v1/human_check.csv (column puan: 0 or 1 = Correct) and the LLM grader.
 
-Run: python scripts/human_agreement.py     -> results/final_v1/human_agreement.json
+Run: python scripts/human_agreement.py [NAME]     default human_check: human_check.csv -> human_agreement.json;
+     human_check_2: human_check_2.csv -> human_agreement_2.json (docs/final_decisions.md, 18)
 """
 import csv
 import io
@@ -33,11 +34,11 @@ def read_check(path):
     return list(csv.DictReader(io.StringIO(text, newline=""), delimiter=";" if first.count(";") > first.count(",") else ","))
 
 
-def main():
+def main(name="human_check"):
     norm = lambda s: " ".join(s.split())  # noqa: E731
     judged = {r["key"]: r["correct"] for r in read_jsonl(OUT / "judgements.jsonl")}
     llm = {(r["id"], norm(r["answer"])): judged.get(r["key"], 0) for r in read_jsonl(OUT / "answers.jsonl")}
-    rows = read_check(OUT / "human_check.csv")
+    rows = read_check(OUT / f"{name}.csv")
     empty = [r["no"] for r in rows if (r["puan"] or "").strip() not in ("0", "1")]
     if empty:
         sys.exit(f"puan must be 0 or 1; missing or different in rows: {', '.join(empty)}")
@@ -53,9 +54,9 @@ def main():
     res = {"n": len(pairs), "agreement": sum(a == b for a, b in pairs) / len(pairs),
            "cohen_kappa": None if k is None else round(k, 3), "human_correct": sum(a for a, _ in pairs),
            "llm_correct": sum(b for _, b in pairs), "different": differ}
-    write_json(OUT / "human_agreement.json", res)
+    write_json(OUT / f"{name.replace('check', 'agreement')}.json", res)
     print(res)
 
 
 if __name__ == "__main__":
-    main()
+    main(*sys.argv[1:2])
